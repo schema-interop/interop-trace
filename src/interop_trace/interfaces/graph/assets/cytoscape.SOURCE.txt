@@ -1,0 +1,5 @@
+Cytoscape.js 3.35.0 (MIT)
+https://github.com/cytoscape/cytoscape.js/releases/tag/v3.35.0
+https://cdn.jsdelivr.net/npm/cytoscape@3.35.0/dist/cytoscape.esm.min.mjs
+SHA-256: aa33b0103bbdb721aeb1506000cb6e056692400baba7264c552d000b09da01f2
+The unmodified browser build is bundled for offline use. See cytoscape.LICENSE.txt.

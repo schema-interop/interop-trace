@@ -32,7 +32,8 @@ REDUCERS: dict[str, Callable[[list[float]], float]] = {
 }
 
 
-def _field(observation: dict[str, Any], field: str, kind: str) -> Any:
+def observation_value(observation: dict[str, Any], field: str, kind: str) -> Any:
+    """Resolve the same evidence field for calculations and visual controls."""
     if field == "observations":
         return 1
     if field == "evidence_kind":
@@ -52,7 +53,7 @@ def _field(observation: dict[str, Any], field: str, kind: str) -> Any:
 def _calculate(
     observations: list[dict[str, Any]], encoding: Encoding, kind: str
 ) -> dict[str, Any]:
-    values = [_field(o, encoding.field, kind) for o in observations]
+    values = [observation_value(o, encoding.field, kind) for o in observations]
     present = [v for v in values if v is not None]
     value: Any = None
     comparable = (
@@ -164,6 +165,29 @@ def build_graph(directory: Path, view: GraphView) -> dict[str, Any]:
         "view": view.model_dump(mode="json"),
         "available_attempts": len(available),
         "options": {
+            "environments": {
+                field: sorted(
+                    {
+                        str(o["environment"][field])
+                        for o in available
+                        if o["environment"].get(field)
+                    }
+                )
+                for field in (
+                    "operating_system",
+                    "os_release",
+                    "architecture",
+                    "python_version",
+                )
+            },
+            "metrics": sorted({key for o in available for key in o["metrics"]}),
+            "profiles": sorted(
+                {
+                    f"{role}:{component['profile']}"
+                    for o in available
+                    for role, component in o["components"].items()
+                }
+            ),
             "runs": sorted({o["run"] for o in available}),
             "experiments": sorted({o["experiment"] for o in available}),
             "operating_systems": sorted(
