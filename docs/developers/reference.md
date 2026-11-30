@@ -51,6 +51,14 @@
 
 ::: interop_trace.interfaces.web.runs
 
+## Evidence graphs
+
+::: interop_trace.graphs.config
+
+::: interop_trace.graphs.observations
+
+::: interop_trace.graphs.build
+
 ## Datasets
 
 ::: interop_trace.datasets.base

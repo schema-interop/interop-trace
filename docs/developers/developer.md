@@ -18,7 +18,8 @@ poetry run zensical build --strict
 
 Tests run offline with controlled HTTP responses and local subprocess fixtures.
 Optional ProteoBench tests exercise its installed scorer on synthetic tables;
-UI tests use NiceGUI's user simulation. They validate software behavior, not
+UI tests use NiceGUI's user simulation and Dash's Flask test client.
+They validate software behavior, not
 scientific accuracy. See [CONTRIBUTING.md](https://github.com/schema-interop/interop-trace/blob/main/CONTRIBUTING.md)
 for branch, commit and review policy.
 
@@ -65,6 +66,11 @@ projects saved JSON into the UI table and `experiments.csv`; JSON records hold
 full evidence. The CLI and optional NiceGUI interface share this orchestration.
 `interfaces/web/runs.py` launches the CLI and reads outputs without importing
 NiceGUI. Core packages never import interfaces.
+
+`graphs/` reads saved snapshots, selects attempts, groups components and calculates
+edge mappings independently of the renderer. `interfaces/graph/` displays those
+results through Dash/Cytoscape and links back to bounded evidence previews.
+Keep aggregation in the graph package and retain contributing observation IDs.
 
 Unmet acceptance criteria are assessment outcomes, not execution exceptions.
 Metric meanings belong to their benchmark; criteria refer to metric names without
