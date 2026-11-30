@@ -8,6 +8,7 @@ import yaml
 
 pytest.importorskip("pydantic")
 
+from interop_trace.graphs.build import build_graph
 from interop_trace.graphs.config import GraphView
 from interop_trace.graphs.observations import load_observations, select_observations
 
@@ -64,7 +65,8 @@ def evidence(configuration: Path, tmp_path: Path) -> tuple[Path, GraphView]:
         )
     view = GraphView.from_yaml("""
 identities:
-  selected:
+  workflow:selected:
+    resource: Sage-proteomics
     version: "0.14.7"
     settings: [workflow/settings.json]
 """)
@@ -94,3 +96,43 @@ def test_view_round_trip_and_invalid_options() -> None:
         GraphView.from_yaml(
             "edges: {thickness: {field: conclusion, aggregate: outcome_summary}}"
         )
+
+
+def test_grouping_keeps_adapter_evidence_and_configurable_edge_calculations(
+    evidence: tuple[Path, GraphView],
+) -> None:
+    results, view = evidence
+    path = results / "newer/configuration.json"
+    snapshot = json.loads(path.read_text())
+    key = next(key for key in snapshot["files"] if key.endswith("workflows.yaml"))
+    definitions = yaml.safe_load(snapshot["files"][key])
+    definitions["selected"]["type"] = "another_adapter"
+    snapshot["files"][key] = yaml.safe_dump(definitions)
+    path.write_text(json.dumps(snapshot))
+    view = GraphView.model_validate(
+        {
+            **view.model_dump(),
+            "evidence": ["observed", "predicted"],
+            "grouping": {
+                layer: {"by": ["resource", "version"]}
+                for layer in ("datasets", "databases", "workflows")
+            },
+        }
+    )
+    graph = build_graph(results, view)
+    assert len(graph["nodes"]) == 3
+    assert len(graph["edges"]) == 4
+    for edge in graph["edges"]:
+        assert len(set(edge["observation_ids"])) == edge["count"] == 3
+        assert edge["summary"]["outcomes"] == {"success": 2, "failure": 1}
+        assert edge["calculations"]["color"]["value"] == (
+            "mixed" if edge["evidence_kind"] == "observed" else "support"
+        )
+        assert edge["line_style"] == (
+            "solid" if edge["evidence_kind"] == "observed" else "dashed"
+        )
+    view.edges.color.field = "metrics.recovery"
+    view.edges.color.aggregate = "mean"
+    graph = build_graph(results, view)
+    assert graph["edges"][0]["calculations"]["color"]["value"] == pytest.approx(2 / 3)
+    assert graph["edges"][0]["color_fraction"] == 0.5

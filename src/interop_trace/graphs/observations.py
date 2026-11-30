@@ -11,9 +11,13 @@ from typing import Any
 import yaml
 
 from interop_trace.experiments.records import read_record
-from interop_trace.graphs.config import GraphView, Identity
+from interop_trace.graphs.config import GraphView, Identity, Role
 
-LAYERS = {"dataset": "datasets", "database": "databases", "workflow": "workflows"}
+LAYERS: dict[str, Role] = {
+    "dataset": "datasets",
+    "database": "databases",
+    "workflow": "workflows",
+}
 
 
 def digest(value: object) -> str:
