@@ -37,7 +37,7 @@ Silicon, MS Amanda also requires Apple's one-time Rosetta installation:
 MS Amanda. Sage and Comet run natively.
 
 Explore saved results with the optional [graph viewer](docs/users/graphs.md):
-`poetry install --extras graph`, then
+`poetry install --extras ui`, then
 `poetry run interop-trace graph`.
 
 ## Available components

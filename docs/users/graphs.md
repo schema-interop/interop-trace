@@ -1,107 +1,83 @@
 # Explore interoperability graphs
 
-The graph viewer reads saved runs, independently of the experiment dashboard:
-
 ```bash
-poetry install --extras graph
-poetry run interop-trace graph
+poetry install --extras ui
+poetry run interop-trace ui
 ```
 
-Open `http://127.0.0.1:8050`. Use `--directory` to select another results folder
-or a single run, and `--port` to change the port. Run and experiment filters narrow
-the YAML selection. **Apply / Refresh** rereads saved records. Click an edge for
-counts, categories, visual calculations and contributing attempts, with links to
-their assessments, predictions, logs and other files.
+Open <http://127.0.0.1:8080/> and choose **Explore interoperability graph**.
+For the graph alone, use `poetry run interop-trace graph` and open
+<http://127.0.0.1:8050/>. Its `--directory` option selects another results folder
+or a single run; `--port` changes the port.
+
+## Configure the view
+
+The default includes all saved experiments and their datasets, databases and
+workflows. Use the controls, then click **Apply / Refresh** to reread saved records.
+
+| Controls | Purpose |
+| --- | --- |
+| Runs, experiments, outcomes | Select attempts; all options are initially selected, clearing them selects none |
+| Environment and evidence | Filter operating systems, architectures, OS/Python versions; show observed results, predictions or both |
+| Grouping and repeated attempts | Group each component layer by resource, version, adapter, configuration, profile or environment; optionally select latest matching attempts |
+| Edge appearance | Choose values and aggregation for color, thickness and line style; customize category mappings, gradients and widths |
+| Component identity overrides | Supply resource/version labels and paths to frozen settings when needed |
+
+Grouping workflows by **Resource + Version** combines adapters for the same tool
+version; adding **Adapter** separates them. Grouping by **Resource** also combines
+versions. The default **Recorded configuration** preserves settings and resource
+selections. Missing grouping values stay separate by configuration.
+
+Click an edge for its summary, visual calculations and contributing attempts,
+with links to assessments, predictions, logs and other saved files.
+
+## Interpret the evidence
 
 Edges summarize **attempts involving a connection**, not a diagnosis that either
 component caused a failure. Observed edges include finished attempts; predicted
 edges require saved predictions. Unassessed attempts remain distinct from assessed
 unknown outcomes. An absent edge does not establish incompatibility.
 
-## View configuration
+Color defaults to assessment outcome or prediction conclusion; thickness counts
+attempts; solid/dashed lines distinguish observed/predicted evidence. Numeric
+mappings support linear or logarithmic scales. Different categorical values produce
+`mixed`; missing/nonfinite numbers remain unavailable. Numeric benchmark metrics
+are combined only when benchmark definitions match. Counts and averages describe
+selected evidence, not calibrated probabilities.
 
-The default includes all saved experiments and every dataset, database and workflow
-they use, with observed and predicted evidence. `graph_views/default.yaml` is an
-unfiltered starting recipe. Use `--view graph_views/default.yaml`, edit it or load
-another YAML through **View configuration** to change grouping and visual mappings.
+Value selectors offer assessment, prediction and benchmark fields. You can also
+enter a dotted field path from `environment`, `components`, `status`, `stage` or
+`error`. Edge labels always show contributing attempt counts.
 
-| Setting | Meaning |
-| --- | --- |
-| `select.runs`, `select.experiments`, `select.outcomes` | Exact run names, experiment IDs and assessment outcomes; omitted means all, `[]` means none |
-| `select.environments` | Lists for `operating_system`, `os_release`, `architecture` or `python_version` |
-| `observations.repeated_attempts` | `all` (default) or `latest_per_configuration` |
-| `grouping.datasets`, `.databases`, `.workflows` | `by` lists using `resource`, `version`, `adapter`, `configuration`, `profile` or `environment` |
-| `identities` | Optional labels and frozen settings paths, keyed by `role:profile` |
-| `evidence` | `[observed]`, `[predicted]` or both |
-| `edges.color`, `.thickness`, `.line_style` | A field, aggregation and visual mapping |
+## Identity and latest attempts
 
-For example, grouping workflows by `[resource, version]` combines adapters;
-adding `adapter` separates them. Grouping by `[resource]` also combines versions.
-The default grouping is `[configuration]`, preserving recorded settings and
-resource selections. Missing grouping values stay separate by configuration.
+Views read frozen definitions and provider provenance. Version labels use recorded
+requested versions/releases or explicit view labels, without parsing tool logs.
 Environment filters use execution evidence, or the planned host for an unexecuted
-prediction. Both host snapshots remain linked through the run files.
+prediction.
 
-## Edge mappings
+For latest selection, add relevant saved workflow settings, scripts and environment
+declarations under **Component identity overrides**. Paths are relative to each
+experiment folder; files are hashed. Missing files, versions, provider provenance
+or host fields keep attempts separate.
 
-```yaml
-edges:
-  color:
-    field: prediction.aspects.semantic.conclusion
-    aggregate: outcome_summary
-    palette: {support: green, conflict: red, unknown: gray, mixed: orange}
-  thickness:
-    field: observations
-    aggregate: count
-    scale: logarithmic
-    range: [1, 8]
-```
-
-Fields can address `assessment`, `prediction`, `metrics`, `environment`,
-`components`, `status`, `stage` and `error`. `observations` counts attempts;
-`conclusion` selects the assessment outcome for observed edges and the prediction
-conclusion for predicted edges. `evidence_kind` distinguishes the two.
-
-Aggregations are `count`, `outcome_summary`, `mean`, `min`, `max` and `sum`.
-Numeric mappings support `linear` or nonnegative `logarithmic` scales. Numeric
-colors use `palette.low` and `palette.high`; categorical colors use label keys.
-Line-style palettes map labels to `solid`, `dashed` or `dotted`. Edge labels always
-show contributing attempt counts, independently of the selected thickness field.
-
-Missing/nonfinite numbers stay unavailable rather than becoming zero. Numeric
-benchmark metrics are aggregated only when benchmark definitions match. Different
-categorical values produce `mixed`, including mixtures with unknown outcomes.
-Counts and averages describe selected evidence, not calibrated probabilities.
-
-## Identity and repeat selection
-
-Views read frozen component definitions and saved provider provenance. Version
-labels use requested versions/releases or explicit view labels; executable logs
-are not parsed to infer versions. Explicit labels remain visible in the export.
-
-For latest selection, list all relevant saved workflow settings, scripts and
-environment declarations in `identities.<role:profile>.settings`, relative to the
-experiment folder. Files are hashed; current source files are never substituted.
-Missing files, workflow versions, provider provenance or host fields keep attempts
-separate. No workflow-specific identities are assumed by the default view.
-
-Latest selection compares recorded component configurations, settings hashes,
-environment, benchmark definition and acceptance criteria, using execution start
-times. It happens before display grouping; merging adapter nodes does not itself
-discard attempts. These checks establish identity within recorded evidence,
-not completeness of the original run's provenance.
+Latest selection compares component configurations, settings hashes, environment,
+benchmark and acceptance criteria, using execution start times. It runs before
+display grouping; merging nodes does not discard attempts. These checks establish
+identity within the saved evidence, not completeness of the original provenance.
 
 ## Save and export
 
-**Download view** saves the effective YAML, including filters. **Download graph**
-saves the selected observation IDs, source paths, summaries and visual calculations.
-Reapplying a latest-selection recipe later may select newer attempts; the graph
-export records the exact selection used.
+**Save view** downloads the current controls as JSON; **Load view JSON** restores
+them. **Export graph** saves the exact selected observations, source paths,
+summaries and visual calculations. Both downloads apply pending control changes.
+Reapplying a saved view later may select newer attempts.
 
-For a graph export without starting the viewer:
+To reuse a saved view or export without starting a server:
 
 ```bash
-poetry run interop-trace graph --export graph.json
+poetry run interop-trace graph --view graph-view.json
+poetry run interop-trace graph --view graph-view.json --export graph.json
 ```
 
 Existing export files are preserved; choose a new filename to export again.

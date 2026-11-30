@@ -18,7 +18,7 @@ poetry run zensical build --strict
 
 Tests run offline with controlled HTTP responses and local subprocess fixtures.
 Optional ProteoBench tests exercise its installed scorer on synthetic tables;
-UI tests use NiceGUI's user simulation and Dash's Flask test client.
+UI tests use NiceGUI's user simulation and local evidence routes.
 They validate software behavior, not
 scientific accuracy. See [CONTRIBUTING.md](https://github.com/schema-interop/interop-trace/blob/main/CONTRIBUTING.md)
 for branch, commit and review policy.
@@ -69,7 +69,8 @@ NiceGUI. Core packages never import interfaces.
 
 `graphs/` reads saved snapshots, selects attempts, groups components and calculates
 edge mappings independently of the renderer. `interfaces/graph/` displays those
-results through Dash/Cytoscape and links back to bounded evidence previews.
+results through NiceGUI/Cytoscape and links back to bounded evidence previews.
+The small Vue bridge uses a pinned, bundled Cytoscape asset; no CDN is needed.
 Keep aggregation in the graph package and retain contributing observation IDs.
 
 Unmet acceptance criteria are assessment outcomes, not execution exceptions.
