@@ -143,6 +143,9 @@ def test_grouping_keeps_adapter_evidence_and_configurable_edge_calculations(
     graph = build_graph(results, view)
     assert graph["edges"][0]["calculations"]["color"]["value"] == pytest.approx(2 / 3)
     assert graph["edges"][0]["color_fraction"] == 0.5
+    separated = view.model_copy(deep=True)
+    separated.grouping["workflows"].by.append("environment")
+    assert len(build_graph(results, separated)["nodes"]) == 4
     record_path = results / "newer/first/experiment.json"
     record = json.loads(record_path.read_text())
     record["evaluation"]["metrics"]["recovery"] = float("nan")

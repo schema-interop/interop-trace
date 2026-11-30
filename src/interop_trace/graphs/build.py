@@ -92,6 +92,10 @@ def _node(component: dict[str, Any], role: str, grouping: Grouping) -> dict[str,
         label += f"\n{component['version'] or 'version unknown'}"
     if "adapter" in grouping.by or "configuration" in grouping.by:
         label += f"\n{component['adapter']}"
+    if "environment" in grouping.by:
+        host = component["environment"]
+        system = host.get("operating_system", "unknown OS")
+        label += f"\n{system} / {host.get('architecture', '?')}"
     return {"id": key, "label": label, "role": role, "grouping": attributes}
 
 
@@ -133,7 +137,10 @@ def build_graph(directory: Path, view: GraphView) -> dict[str, Any]:
         keys = {}
         for role, layer in LAYERS.items():
             node = _node(
-                observation["components"][role],
+                {
+                    **observation["components"][role],
+                    "environment": observation["environment"],
+                },
                 role,
                 view.grouping.get(layer, Grouping()),
             )
@@ -250,5 +257,3 @@ def _style(edges: list[dict[str, Any]], view: GraphView) -> None:
         edge["line_style"] = mapping.get(
             str(edge["calculations"]["line_style"]["value"]), "dotted"
         )
-        if edge["line_style"] not in {"solid", "dashed", "dotted"}:
-            raise ValueError("Line styles must be solid, dashed or dotted.")

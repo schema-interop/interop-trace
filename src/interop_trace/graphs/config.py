@@ -7,7 +7,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Role = Literal["datasets", "databases", "workflows"]
-Dimension = Literal["resource", "version", "adapter", "configuration", "profile"]
+Dimension = Literal[
+    "resource", "version", "adapter", "configuration", "profile", "environment"
+]
 Aggregate = Literal["count", "outcome_summary", "mean", "min", "max", "sum"]
 
 
@@ -82,6 +84,8 @@ class Edges(Settings):
     def numeric_width(self) -> Self:
         if self.thickness.aggregate == "outcome_summary":
             raise ValueError("Edge thickness requires a numeric aggregation.")
+        if set(self.line_style.palette.values()) - {"solid", "dashed", "dotted"}:
+            raise ValueError("Line styles must be solid, dashed or dotted.")
         return self
 
 
