@@ -1,0 +1,19 @@
+# Include every saved run, experiment, dataset, database and workflow.
+# Add select filters or grouping rules only when you want a narrower view.
+
+evidence: [observed, predicted]
+
+edges:
+  color:
+    field: conclusion
+    aggregate: outcome_summary
+  thickness:
+    field: observations
+    aggregate: count
+    scale: logarithmic
+    range: [1, 8]
+  line_style:
+    field: evidence_kind
+    palette:
+      observed: solid
+      predicted: dashed

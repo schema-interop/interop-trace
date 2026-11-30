@@ -4,7 +4,7 @@ The graph viewer reads saved runs, independently of the experiment dashboard:
 
 ```bash
 poetry install --extras graph
-poetry run interop-trace graph --view graph_views/sage.yaml
+poetry run interop-trace graph
 ```
 
 Open `http://127.0.0.1:8050`. Use `--directory` to select another results folder
@@ -20,8 +20,10 @@ unknown outcomes. An absent edge does not establish incompatibility.
 
 ## View configuration
 
-`graph_views/sage.yaml` groups the three Sage execution routes into a shared
-workflow node. Edit it or load another YAML through **View configuration**.
+The default includes all saved experiments and every dataset, database and workflow
+they use, with observed and predicted evidence. `graph_views/default.yaml` is an
+unfiltered starting recipe. Use `--view graph_views/default.yaml`, edit it or load
+another YAML through **View configuration** to change grouping and visual mappings.
 
 | Setting | Meaning |
 | --- | --- |
@@ -80,8 +82,8 @@ are not parsed to infer versions. Explicit labels remain visible in the export.
 For latest selection, list all relevant saved workflow settings, scripts and
 environment declarations in `identities.<role:profile>.settings`, relative to the
 experiment folder. Files are hashed; current source files are never substituted.
-The Sage example lists its frozen input files. Missing files, workflow versions,
-provider provenance or host fields keep attempts separate.
+Missing files, workflow versions, provider provenance or host fields keep attempts
+separate. No workflow-specific identities are assumed by the default view.
 
 Latest selection compares recorded component configurations, settings hashes,
 environment, benchmark definition and acceptance criteria, using execution start
@@ -99,7 +101,7 @@ export records the exact selection used.
 For a graph export without starting the viewer:
 
 ```bash
-poetry run interop-trace graph --view graph_views/sage.yaml --export graph.json
+poetry run interop-trace graph --export graph.json
 ```
 
 Existing export files are preserved; choose a new filename to export again.

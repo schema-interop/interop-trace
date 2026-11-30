@@ -116,6 +116,16 @@ def test_grouping_keeps_adapter_evidence_and_configurable_edge_calculations(
     definitions["selected"]["type"] = "another_adapter"
     snapshot["files"][key] = yaml.safe_dump(definitions)
     path.write_text(json.dumps(snapshot))
+    unfiltered = build_graph(results, GraphView())
+    assert unfiltered["selected_attempts"] == 3
+    assert {
+        o["components"]["workflow"]["adapter"]
+        for o in unfiltered["observations"].values()
+    } == {"sage", "another_adapter"}
+    assert {edge["evidence_kind"] for edge in unfiltered["edges"]} == {
+        "observed",
+        "predicted",
+    }
     view = GraphView.model_validate(
         {
             **view.model_dump(),

@@ -97,7 +97,7 @@ class GraphView(Settings):
     grouping: dict[Role, Grouping] = Field(default_factory=dict)
     identities: dict[str, Identity] = Field(default_factory=dict)
     evidence: list[Literal["observed", "predicted"]] = Field(
-        default=["observed"], min_length=1
+        default=["observed", "predicted"], min_length=1
     )
     edges: Edges = Field(default_factory=Edges)
 

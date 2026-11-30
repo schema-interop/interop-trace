@@ -38,7 +38,7 @@ MS Amanda. Sage and Comet run natively.
 
 Explore saved results with the optional [graph viewer](docs/users/graphs.md):
 `poetry install --extras graph`, then
-`poetry run interop-trace graph --view graph_views/sage.yaml`.
+`poetry run interop-trace graph`.
 
 ## Available components
 
