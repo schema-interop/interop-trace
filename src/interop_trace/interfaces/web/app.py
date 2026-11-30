@@ -27,6 +27,9 @@ def serve(directory: Path, port: int = 8080) -> None:
     ui.expansion.default_props("dense")
     ui.card.default_classes("p-3 gap-2")
     browser = RunBrowser(directory)
+    from interop_trace.interfaces.graph.app import register_page
+
+    register_page(directory / "results")
 
     @ui.page("/")
     async def index() -> None:
@@ -44,6 +47,7 @@ class _Dashboard:
         self.busy = False
         ui.label("Interop Trace").classes("text-3xl font-semibold")
         ui.label("Run interoperability experiments and inspect their evidence.")
+        ui.link("Explore interoperability graph", "/graph")
         self._launcher()
         self._results()
         ui.timer(1.0, self.refresh)

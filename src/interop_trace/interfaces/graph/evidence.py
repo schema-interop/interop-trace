@@ -1,46 +1,43 @@
-"""Bounded text previews and downloads restricted to the chosen evidence root."""
+"""Bounded file previews and downloads shared by the NiceGUI graph page."""
 
+from html import escape
 from pathlib import Path
-from typing import Any
 from urllib.parse import quote
 
-from dash import Dash
-from flask import Response, abort, render_template_string, request, send_file
+from fastapi import HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+from nicegui import app
 
 from interop_trace.interfaces.web.runs import file_preview
 
 
-def add_file_routes(app: Dash, root: Path) -> None:
-    def browse(relative: str = "") -> Any:
+def add_file_routes(root: Path) -> None:
+    @app.get("/graph/files/", response_model=None)
+    @app.get("/graph/files/{relative:path}", response_model=None)
+    def browse(relative: str = "", download: bool = False) -> Response:
         path = (root / relative).resolve()
         if not path.is_relative_to(root) or not path.exists():
-            abort(404)
+            raise HTTPException(404)
         if path.is_file():
-            if request.args.get("download") == "1":
-                return send_file(path, as_attachment=True)
-            return Response(file_preview(path), mimetype="text/plain")
-        entries = [
-            {
-                "name": item.name + ("/" if item.is_dir() else ""),
-                "url": "/files/"
-                + quote(str(item.relative_to(root)))
-                + ("/" if item.is_dir() else ""),
-                "file": item.is_file(),
-            }
-            for item in sorted(path.iterdir(), key=lambda p: (not p.is_dir(), p.name))
-        ]
-        return render_template_string(
-            "<!doctype html><title>Run evidence</title><h2>{{ name }}</h2>"
-            '<a href="{{ parent }}">Parent</a><ul>{% for item in entries %}'
-            '<li><a href="{{ item.url }}">{{ item.name }}</a> '
-            '{% if item.file %}<a href="{{ item.url }}?download=1">Download</a>'
-            "{% endif %}</li>{% endfor %}</ul>",
-            name=path.name,
-            entries=entries,
-            parent="/files/" + quote(str(path.parent.relative_to(root))) + "/"
+            return (
+                FileResponse(path, filename=path.name)
+                if download
+                else PlainTextResponse(file_preview(path))
+            )
+        parent = (
+            "/graph/files/" + quote(str(path.parent.relative_to(root)))
             if path != root
-            else "/",
+            else "/"
         )
-
-    app.server.add_url_rule("/files/", "evidence_root", browse)
-    app.server.add_url_rule("/files/<path:relative>", "evidence", browse)
+        entries = []
+        for item in sorted(path.iterdir(), key=lambda p: (not p.is_dir(), p.name)):
+            url = "/graph/files/" + quote(str(item.relative_to(root)))
+            name = item.name + ("/" if item.is_dir() else "")
+            link = f'<li><a href="{url}">{escape(name)}</a>'
+            if item.is_file():
+                link += f' <a href="{url}?download=true">Download</a>'
+            entries.append(link + "</li>")
+        return HTMLResponse(
+            f"<!doctype html><title>Run evidence</title><h2>{escape(path.name)}</h2>"
+            f'<a href="{parent}">Parent</a><ul>{"".join(entries)}</ul>'
+        )

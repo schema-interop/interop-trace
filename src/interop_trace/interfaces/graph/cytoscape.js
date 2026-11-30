@@ -1,7 +1,7 @@
 import cytoscape from "cytoscape";
 
 export default {
-  template: '<div style="width: 100%; height: 65vh"></div>',
+  template: '<div style="height: 65vh"></div>',
   props: { elements: Array, stylesheet: Array },
   mounted() {
     this.cy = cytoscape({

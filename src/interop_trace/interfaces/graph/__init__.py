@@ -1,1 +1,1 @@
-"""Optional Dash/Cytoscape interface over saved experiment evidence."""
+"""Optional NiceGUI/Cytoscape interface over saved experiment evidence."""

@@ -180,74 +180,83 @@ def test_graph_cli_export_preserves_existing_files(evidence, tmp_path: Path) -> 
     assert output.read_bytes() == original
 
 
-def test_graph_viewer_edge_click_filters_and_evidence_links(evidence) -> None:
-    pytest.importorskip("dash_cytoscape")
-    from interop_trace.interfaces.graph.app import create_app
+async def test_graph_viewer_controls_edge_click_and_evidence_links(
+    evidence, monkeypatch
+) -> None:
+    pytest.importorskip("nicegui")
+    import httpx
+    from nicegui import app, ui
+    from nicegui.testing.user_simulation import user_simulation
+
+    from interop_trace.interfaces.graph.app import show_graph
+    from interop_trace.interfaces.graph.evidence import add_file_routes
 
     root, view = evidence
-    app = create_app(root, view)
-    client = app.server.test_client()
-    assert client.get("/").status_code == 200
-
-    def callback(key, inputs, state=()):
-        outputs = app.callback_map[key]["output"]
-        targets = (
-            [
-                {"id": item.component_id, "property": item.component_property}
-                for item in outputs
-            ]
-            if isinstance(outputs, list)
-            else {"id": outputs.component_id, "property": outputs.component_property}
+    pages = []
+    downloads = []
+    async with user_simulation() as user:
+        monkeypatch.setattr(
+            user.download,
+            "content",
+            lambda value, filename: downloads.append((filename, json.loads(value))),
         )
-        response = client.post(
-            "/_dash-update-component",
-            json={
-                "output": key,
-                "outputs": targets,
-                "inputs": [
-                    {"id": name, "property": prop, "value": value}
-                    for name, prop, value in inputs
-                ],
-                "state": [
-                    {"id": name, "property": prop, "value": value}
-                    for name, prop, value in state
-                ],
-                "changedPropIds": [f"{inputs[0][0]}.{inputs[0][1]}"],
-            },
-        )
-        assert response.status_code == 200, response.data
-        return response.get_json()["response"]
 
-    key = next(key for key in app.callback_map if "graph.elements" in key)
-    response = callback(
-        key,
-        [
-            ("refresh", "n_clicks", 1),
-            ("runs", "value", ["newer"]),
-            ("experiments", "value", []),
-            ("systems", "value", []),
-        ],
-        [("view-yaml", "value", view.to_yaml())],
-    )
-    graph = response["graph-data"]["data"]
-    assert graph["selected_attempts"] == 1
-    edge = graph["edges"][0]
-    detail = callback(
-        "details.children",
-        [("graph", "tapEdgeData", {"id": edge["id"]}), ("graph-data", "data", graph)],
-    )
-    assert "/files/newer/first/classification.json" in json.dumps(detail)
-    saved = callback(
-        "download.data",
-        [("save-view", "n_clicks", 1), ("save-graph", "n_clicks", None)],
-        [("graph-data", "data", graph)],
-    )
-    assert GraphView.from_yaml(saved["download"]["data"]["content"]).select.runs == [
-        "newer"
-    ]
-    assert client.get("/files/newer/first/classification.json").status_code == 200
-    assert (
-        client.get("/files/newer/first/workflow/settings.json?download=1").status_code
-        == 200
-    )
-    assert client.get("/files/../../outside").status_code == 404
+        @ui.page("/")
+        async def index():
+            pages.append(await show_graph(root, view))
+
+        add_file_routes(root)
+        await user.open("/")
+        await user.should_see("3 of 3 attempts", retries=20)
+
+        def choose(marker, values):
+            control = user.find(marker=marker).elements.copy().pop()
+            options = list(control.options)
+            args = [{"value": options.index(value)} for value in values]
+            user.find(marker=marker).trigger(
+                "update:modelValue", args if control.multiple else args[0]
+            )
+
+        choose("graph-runs", ["newer"])
+        choose("graph-group-workflows", ["resource", "version"])
+        choose("graph-evidence", ["observed"])
+        choose("graph-color-field", ["metrics.recovery"])
+        choose("graph-color-aggregate", ["mean"])
+        user.find(marker="graph-apply").click()
+        await user.should_see("1 of 3 attempts", retries=20)
+        page = pages[0]
+        assert page.view.grouping["workflows"].by == ["resource", "version"]
+        edge = page.graph["edges"][0]
+        assert edge["calculations"]["color"]["value"] == 1
+        user.find(marker="graph-canvas").trigger("edge_click", edge["id"])
+        await user.should_see("Contributing attempts")
+        user.find(marker="graph-save-view").click()
+        await user.should_see("View download started.", retries=20)
+        assert downloads[0][0] == "graph-view.json"
+        saved = GraphView.model_validate(downloads[0][1])
+        assert saved.select.runs == ["newer"]
+        assert saved.evidence == ["observed"]
+        assert saved.edges.color.field == "metrics.recovery"
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            choose("graph-runs", [])
+            user.find(marker="graph-apply").click()
+            await user.should_see("0 of 3 attempts", retries=20)
+            upload = user.find(marker="graph-load-view").elements.copy().pop()
+            response = await client.post(
+                upload.props["url"],
+                files={"file": ("view.json", saved.model_dump_json())},
+            )
+            assert response.status_code == 200
+            await user.should_see("1 of 3 attempts", retries=20)
+            assert page.view == saved
+            assert (
+                await client.get("/graph/files/newer/first/classification.json")
+            ).status_code == 200
+            assert (
+                await client.get(
+                    "/graph/files/newer/first/workflow/settings.json?download=true"
+                )
+            ).status_code == 200
+            assert (await client.get("/graph/files/%2e%2e/outside")).status_code == 404

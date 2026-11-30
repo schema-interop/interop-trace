@@ -227,7 +227,7 @@ def graph(
     view: Annotated[
         Path | None,
         typer.Option(
-            exists=True, dir_okay=False, help="Graph-view YAML configuration."
+            exists=True, dir_okay=False, help="Saved graph-view JSON configuration."
         ),
     ] = None,
     port: Annotated[int, typer.Option(min=1, max=65535)] = 8050,
@@ -236,7 +236,7 @@ def graph(
         typer.Option(help="Write a new graph JSON file instead of serving the viewer."),
     ] = None,
 ) -> None:
-    """Explore saved evidence with an optional Dash/Cytoscape graph interface."""
+    """Explore saved evidence with the NiceGUI/Cytoscape graph interface."""
     try:
         from interop_trace.graphs.config import load_view
 
@@ -253,9 +253,9 @@ def graph(
 
         serve(directory, configured, port)
     except ModuleNotFoundError as error:
-        if error.name not in {"dash", "dash_cytoscape", "pydantic"}:
+        if error.name not in {"nicegui", "pydantic"}:
             raise
-        typer.echo("Install graphs with: poetry install --extras graph", err=True)
+        typer.echo("Install the interface with: poetry install --extras ui", err=True)
         raise typer.Exit(code=1) from error
     except (OSError, ValueError, KeyError, YAMLError) as error:
         typer.echo(f"Cannot open graph: {error}", err=True)

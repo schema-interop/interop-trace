@@ -1,246 +1,165 @@
-"""Local Dash/Cytoscape viewer over renderer-independent graph data."""
+"""NiceGUI graph page with form-based view configuration."""
 
-import base64
 import json
 from pathlib import Path
 from typing import Any
 
-from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
-from dash_cytoscape import Cytoscape
-from yaml import YAMLError
+from nicegui import events, run, ui
 
 from interop_trace.graphs.build import build_graph
 from interop_trace.graphs.config import GraphView
+from interop_trace.interfaces.graph.controls import ViewControls
+from interop_trace.interfaces.graph.cytoscape import Cytoscape
 from interop_trace.interfaces.graph.evidence import add_file_routes
-from interop_trace.interfaces.graph.presentation import edge_details, legend, stylesheet
+from interop_trace.interfaces.graph.presentation import edge_details, legend
 
 
-def elements(graph: dict[str, Any]) -> list[dict[str, Any]]:
-    return [
-        {
-            "data": item,
-            "classes": "numeric-color"
-            if item.get("color_fraction") is not None
-            else "",
-        }
-        for item in [*graph["nodes"], *graph["edges"]]
-    ]
+class GraphPage:
+    """One browser tab's controls, applied view and selected evidence."""
 
-
-def _refine(
-    view: GraphView, runs: list[str], experiments: list[str], systems: list[str]
-) -> None:
-    for field, selected in (("runs", runs), ("experiments", experiments)):
-        if selected:
-            allowed = getattr(view.select, field)
-            setattr(
-                view.select,
-                field,
-                [v for v in selected if allowed is None or v in allowed],
+    def __init__(self, directory: Path, view: GraphView, graph: dict[str, Any]) -> None:
+        self.directory = directory.resolve()
+        self.view = view
+        self.graph = graph
+        self.busy = False
+        ui.label("Interoperability graph").classes("text-3xl font-semibold")
+        ui.label("Configure the view, then apply it to explore saved evidence.")
+        self.form = ui.column().classes("w-full gap-1")
+        self._controls(view, graph)
+        with ui.row():
+            self.apply_button = ui.button("Apply / Refresh", on_click=self.apply).mark(
+                "graph-apply"
             )
-    if systems:
-        allowed = view.select.environments.get("operating_system")
-        view.select.environments["operating_system"] = [
-            v for v in systems if allowed is None or v in allowed
-        ]
-
-
-def _filter(identifier: str, label: str, options: list[str]) -> Any:
-    return html.Label(
-        [
-            label,
-            dcc.Dropdown(options, multi=True, id=identifier, placeholder="All in view"),
-        ]
-    )
-
-
-def _layout(graph: dict[str, Any], view: GraphView) -> Any:
-    return html.Main(
-        [
-            html.H1("Interoperability graph"),
-            html.P(
-                "Explore saved evidence. Edge outcomes describe contributing attempts."
-            ),
-            html.Div(
-                [
-                    _filter("runs", "Runs", graph["options"]["runs"]),
-                    _filter(
-                        "experiments", "Experiments", graph["options"]["experiments"]
-                    ),
-                    _filter(
-                        "systems",
-                        "Operating systems",
-                        graph["options"]["operating_systems"],
-                    ),
-                ],
-                className="filters",
-            ),
-            html.Details(
-                [
-                    html.Summary("View configuration"),
-                    html.P(
-                        "Filters narrow the YAML selection. Apply to refresh evidence."
-                    ),
-                    dcc.Textarea(
-                        id="view-yaml",
-                        value=view.to_yaml(),
-                        style={"width": "100%", "height": "280px"},
-                    ),
-                    dcc.Upload(
-                        html.Button("Load view YAML"),
-                        id="upload",
-                        multiple=False,
-                        accept=".yaml,.yml",
-                    ),
-                ]
-            ),
-            html.Div(
-                [
-                    html.Button("Apply / Refresh", id="refresh"),
-                    html.Button("Download view", id="save-view"),
-                    html.Button("Download graph", id="save-graph"),
-                ],
-                className="actions",
-            ),
-            html.P(id="status"),
-            html.Div(id="legend"),
-            html.Div(
-                [
-                    Cytoscape(
-                        id="graph",
-                        elements=elements(graph),
-                        stylesheet=stylesheet(graph),
-                        layout={
-                            "name": "breadthfirst",
-                            "directed": True,
-                            "padding": 30,
-                        },
-                        style={"height": "70vh", "width": "100%"},
-                    ),
-                    html.Aside("Click an edge to inspect its evidence.", id="details"),
-                ],
-                className="workspace",
-            ),
-            dcc.Store(id="graph-data", data=graph),
-            dcc.Download(id="download"),
-        ]
-    )
-
-
-def create_app(directory: Path, view: GraphView | None = None) -> Dash:
-    """Create a read-only viewer; every refresh rereads saved records."""
-    root = directory.resolve()
-    view = view or GraphView()
-    app = Dash(
-        __name__,
-        title="Interop Trace · Graph",
-        assets_folder=str(Path(__file__).parent / "assets"),
-    )
-    app.layout = _layout(build_graph(root, view), view)
-    _callbacks(app, root)
-    add_file_routes(app, root)
-    return app
-
-
-def _callbacks(app: Dash, root: Path) -> None:
-    def update(
-        _: int | None,
-        runs: list[str] | None,
-        experiments: list[str] | None,
-        systems: list[str] | None,
-        text: str,
-    ) -> tuple[Any, ...]:
-        try:
-            view = GraphView.from_yaml(text)
-            _refine(view, runs or [], experiments or [], systems or [])
-            graph = build_graph(root, view)
-        except (OSError, ValueError, KeyError, TypeError, YAMLError) as error:
-            return (
-                no_update,
-                no_update,
-                f"Cannot display graph: {error}",
-                *[no_update] * 5,
+            ui.button("Save view", on_click=lambda: self.download("view")).mark(
+                "graph-save-view"
             )
-        message = (
+            ui.upload(
+                label="Load view JSON",
+                auto_upload=True,
+                on_upload=self.upload,
+                max_file_size=1_000_000,
+            ).props('accept=".json" flat bordered').classes(
+                "w-64 [&_.q-uploader__list]:hidden"
+            ).mark("graph-load-view")
+            ui.button("Export graph", on_click=lambda: self.download("graph")).mark(
+                "graph-export"
+            )
+        self.status = ui.label().mark("graph-status")
+        self.legend = ui.row().classes("gap-3")
+        with ui.row().classes("w-full items-start flex-nowrap max-md:flex-wrap"):
+            self.canvas = (
+                Cytoscape().classes("w-3/5 max-md:w-full").mark("graph-canvas")
+            )
+            self.canvas.on("edge_click", self._click)
+            self.details = (
+                ui.column()
+                .classes("w-2/5 max-md:w-full max-h-[65vh] overflow-auto")
+                .mark("graph-details")
+            )
+        self._display(graph)
+
+    def _controls(self, view: GraphView, graph: dict[str, Any]) -> None:
+        previous = getattr(self, "controls", None)
+        expanded = (
+            {title: panel.value for title, panel in previous.panels.items()}
+            if previous
+            else {}
+        )
+        self.form.clear()
+        with self.form:
+            self.controls = ViewControls(graph, view, expanded)
+
+    def _display(self, graph: dict[str, Any]) -> None:
+        self.graph = graph
+        self.canvas.set_graph(graph)
+        self.status.set_text(
             f"{graph['selected_attempts']} of {graph['available_attempts']} attempts · "
-            f"{len(graph['nodes'])} nodes · {len(graph['edges'])} edges · "
-            f"{graph['unresolved_identities']} incomplete identities "
-            "(retained by latest selection)"
+            f"{len(graph['nodes'])} nodes · {len(graph['edges'])} edges"
         )
-        return (
-            elements(graph),
-            stylesheet(graph),
-            message,
-            graph,
-            legend(graph),
-            graph["options"]["runs"],
-            graph["options"]["experiments"],
-            graph["options"]["operating_systems"],
-        )
+        self.legend.clear()
+        with self.legend:
+            legend(graph)
+        self.details.clear()
+        with self.details:
+            ui.label("Click an edge to inspect its summary and source experiments.")
 
-    app.callback(
-        Output("graph", "elements"),
-        Output("graph", "stylesheet"),
-        Output("status", "children"),
-        Output("graph-data", "data"),
-        Output("legend", "children"),
-        Output("runs", "options"),
-        Output("experiments", "options"),
-        Output("systems", "options"),
-        Input("refresh", "n_clicks"),
-        Input("runs", "value"),
-        Input("experiments", "value"),
-        Input("systems", "value"),
-        State("view-yaml", "value"),
-    )(update)
-
-    def inspect(edge: dict[str, Any] | None, graph: dict[str, Any]) -> Any:
-        return edge_details(graph, edge.get("id", "") if edge else "", root)
-
-    app.callback(
-        Output("details", "children"),
-        Input("graph", "tapEdgeData"),
-        Input("graph-data", "data"),
-    )(inspect)
-
-    def upload(contents: str | None) -> Any:
-        if contents is None:
-            return no_update
+    async def apply(self) -> bool:
+        if self.busy:
+            return False
+        self.busy = True
+        self.apply_button.disable()
         try:
-            text = base64.b64decode(contents.split(",", 1)[1], validate=True).decode(
-                "utf-8"
+            view = self.controls.read()
+            graph = await run.io_bound(build_graph, self.directory, view)
+            if graph is None:
+                return False
+            self.view = view
+            self._controls(view, graph)
+            self._display(graph)
+            return True
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            ui.notify(f"Cannot apply view: {error}", type="negative")
+            return False
+        finally:
+            self.busy = False
+            self.apply_button.enable()
+
+    def _click(self, event: events.GenericEventArguments) -> None:
+        self.details.clear()
+        with self.details:
+            edge_details(self.graph, str(event.args), self.directory)
+
+    async def download(self, kind: str) -> None:
+        if await self.apply():
+            value = self.view.model_dump(mode="json") if kind == "view" else self.graph
+            filename = "graph-view.json" if kind == "view" else "graph.json"
+            ui.download.content(
+                json.dumps(value, indent=2, allow_nan=False) + "\n", filename
             )
-            return GraphView.from_yaml(text).to_yaml()
-        except (ValueError, IndexError, UnicodeError, YAMLError) as error:
-            return f"invalid_view: {json.dumps(str(error))}\n"
+            ui.notify(
+                "View download started."
+                if kind == "view"
+                else "Graph download started."
+            )
 
-    app.callback(
-        Output("view-yaml", "value"),
-        Input("upload", "contents"),
-        prevent_initial_call=True,
-    )(upload)
+    async def upload(self, event: events.UploadEventArguments) -> None:
+        try:
+            view = GraphView.model_validate_json(await event.file.text())
+            graph = await run.io_bound(build_graph, self.directory, view)
+            if graph is not None:
+                self.view = view
+                self._controls(view, graph)
+                self._display(graph)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            ui.notify(f"Cannot load view: {error}", type="negative")
 
-    def download(
-        view_clicks: int | None, graph_clicks: int | None, graph: dict[str, Any]
-    ) -> dict[str, str]:
-        if ctx.triggered_id == "save-view":
-            return {
-                "content": GraphView.model_validate(graph["view"]).to_yaml(),
-                "filename": "graph-view.yaml",
-            }
-        return {
-            "content": json.dumps(graph, indent=2, allow_nan=False) + "\n",
-            "filename": "graph.json",
-        }
 
-    app.callback(
-        Output("download", "data"),
-        Input("save-view", "n_clicks"),
-        Input("save-graph", "n_clicks"),
-        State("graph-data", "data"),
-        prevent_initial_call=True,
-    )(download)
+async def show_graph(directory: Path, view: GraphView | None = None) -> GraphPage:
+    view = view or GraphView()
+    graph = await run.io_bound(build_graph, directory.resolve(), view)
+    if graph is None:
+        raise RuntimeError("Could not read saved graph evidence.")
+    return GraphPage(directory, view, graph)
+
+
+def register_page(
+    directory: Path, view: GraphView | None = None, *, path: str = "/graph"
+) -> None:
+    @ui.page(path)
+    async def graph_page() -> None:
+        if path != "/":
+            ui.link("Runs and results", "/")
+        await show_graph(directory, view)
+
+    add_file_routes(directory.resolve())
 
 
 def serve(directory: Path, view: GraphView, port: int) -> None:
-    create_app(directory, view).run(host="127.0.0.1", port=port, debug=False)
+    register_page(directory, view, path="/")
+    ui.run(
+        host="127.0.0.1",
+        port=port,
+        title="Interop Trace · Graph",
+        reload=False,
+        show=False,
+    )
