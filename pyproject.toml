@@ -54,5 +54,5 @@ strict = true
 warn_unused_configs = true
 
 [[tool.mypy.overrides]]
-module = ["typer.*", "pooch.*", "proteobench.*"]
+module = ["typer.*", "pooch.*", "proteobench.*", "dash_cytoscape.*"]
 ignore_missing_imports = true

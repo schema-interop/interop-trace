@@ -156,6 +156,17 @@ def build_graph(directory: Path, view: GraphView) -> dict[str, Any]:
         ),
         "view": view.model_dump(mode="json"),
         "available_attempts": len(available),
+        "options": {
+            "runs": sorted({o["run"] for o in available}),
+            "experiments": sorted({o["experiment"] for o in available}),
+            "operating_systems": sorted(
+                {
+                    o["environment"]["operating_system"]
+                    for o in available
+                    if o["environment"].get("operating_system")
+                }
+            ),
+        },
         "selected_attempts": len(selected),
         "unresolved_identities": sum(not o["identity_complete"] for o in selected),
         "nodes": list(nodes.values()),

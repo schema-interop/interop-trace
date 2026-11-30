@@ -1,0 +1,21 @@
+[
+  {"selector": "node", "style": {
+    "label": "data(label)", "text-wrap": "wrap", "font-size": 11,
+    "background-color": "#456b89", "width": 44, "height": 44
+  }},
+  {"selector": "node[role=\"database\"]", "style": {
+    "shape": "diamond", "background-color": "#84659d"
+  }},
+  {"selector": "node[role=\"workflow\"]", "style": {
+    "shape": "round-rectangle", "background-color": "#287c7b"
+  }},
+  {"selector": "edge", "style": {
+    "width": "data(width)", "line-color": "data(color)",
+    "target-arrow-color": "data(color)", "line-style": "data(line_style)",
+    "target-arrow-shape": "triangle", "curve-style": "bezier",
+    "label": "data(count)", "font-size": 10
+  }},
+  {"selector": ":selected", "style": {
+    "border-width": 3, "border-color": "#111827", "overlay-opacity": 0.15
+  }}
+]

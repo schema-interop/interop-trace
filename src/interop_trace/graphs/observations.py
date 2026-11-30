@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import ntpath
 import posixpath
 from datetime import datetime
@@ -121,6 +122,7 @@ def _observation(
     path: Path, snapshot: dict[str, Any], choice: dict[str, Any], view: GraphView
 ) -> dict[str, Any]:
     environment = read_record(path.parent / "environment.json")
+    planned = read_record(path.parent / "prediction_environment.json")
     folder = (path.parent / choice["id"]).resolve()
     if folder.parent != path.parent:
         raise ValueError("Experiment paths must remain inside their run.")
@@ -144,21 +146,33 @@ def _observation(
         "run": path.parent.name,
         "experiment": choice["id"],
         "directory": str(folder),
-        "environment": environment,
-        "prediction_environment": read_record(
-            path.parent / "prediction_environment.json"
-        ),
+        "environment": environment or planned,
+        "environment_source": "execution" if environment else "prediction",
+        "prediction_environment": planned,
         "components": components,
         "benchmark": benchmark,
         "acceptance": record.get("acceptance", choice.get("acceptance", {})),
         "assessment": read_record(folder / "classification.json"),
         "prediction": read_record(folder / "prediction.json"),
-        "metrics": record.get("evaluation", {}).get("metrics", {}),
+        "metrics": {
+            key: None
+            if isinstance(value, float) and not math.isfinite(value)
+            else value
+            for key, value in record.get("evaluation", {}).get("metrics", {}).items()
+        },
         "status": record.get("status"),
         "stage": record.get("stage"),
         "error": record.get("error"),
         "timestamp": record.get("started_at"),
-        "identity_complete": bool(environment)
+        "identity_complete": all(
+            environment.get(key)
+            for key in (
+                "operating_system",
+                "os_release",
+                "architecture",
+                "python_version",
+            )
+        )
         and all(c["identity_complete"] for c in components.values()),
         "evidence": [
             str(path),
