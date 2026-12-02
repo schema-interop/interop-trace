@@ -1,5 +1,9 @@
 import cytoscape from "cytoscape";
 
+const layout = {
+  name: "breadthfirst", directed: true, padding: 30, nodeDimensionsIncludeLabels: true,
+};
+
 export default {
   template: '<div style="height: 65vh"></div>',
   props: { elements: Array, stylesheet: Array },
@@ -8,10 +12,13 @@ export default {
       container: this.$el,
       elements: this.elements,
       style: this.stylesheet,
-      layout: { name: "breadthfirst", directed: true, padding: 30 },
+      layout,
     });
     this.cy.on("tap", "edge", event => this.$emit("edge_click", event.target.id()));
-    this.observer = new ResizeObserver(() => this.cy.resize());
+    this.observer = new ResizeObserver(() => {
+      this.cy.resize();
+      this.cy.fit(undefined, 30);
+    });
     this.observer.observe(this.$el);
   },
   beforeUnmount() {
@@ -21,7 +28,7 @@ export default {
   watch: {
     elements(value) {
       this.cy.json({ elements: value });
-      this.cy.layout({ name: "breadthfirst", directed: true, padding: 30 }).run();
+      this.cy.layout(layout).run();
     },
     stylesheet(value) {
       this.cy.style(value);

@@ -26,7 +26,8 @@ workflows. Use the controls, then click **Apply / Refresh** to reread saved reco
 Grouping workflows by **Resource + Version** combines adapters for the same tool
 version; adding **Adapter** separates them. Grouping by **Resource** also combines
 versions. The default **Recorded configuration** preserves settings and resource
-selections. Missing grouping values stay separate by configuration.
+selections. Missing grouping values stay separate by configuration. Distinct nodes
+with identical labels get a short ID suffix so their connections can be distinguished.
 
 Click an edge for its summary, visual calculations and contributing attempts,
 with links to assessments, predictions, logs and other saved files.
@@ -45,7 +46,9 @@ Color defaults to experiment outcome or connection prediction; thickness counts
 attempts; solid/dashed lines distinguish observed/predicted evidence. Numeric
 mappings support linear or logarithmic scales. Different categorical values produce
 `mixed`; missing/nonfinite numbers remain unavailable. Numeric benchmark metrics
-are combined only when benchmark definitions match. Counts and averages describe
+are combined only when benchmark definitions match. The legend separates observed
+experiments from metadata predictions and shows the applied line styles, numeric
+color scale and width mapping. Counts and averages describe
 selected evidence, not calibrated probabilities.
 
 Value selectors offer assessment, prediction and benchmark fields. You can also

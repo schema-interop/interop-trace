@@ -13,7 +13,9 @@
     "width": "data(width)", "line-color": "data(color)",
     "target-arrow-color": "data(color)", "line-style": "data(line_style)",
     "target-arrow-shape": "triangle", "curve-style": "bezier",
-    "label": "data(count)", "font-size": 10
+    "label": "data(count)", "font-size": 10,
+    "control-point-step-size": 60, "text-background-color": "#ffffff",
+    "text-background-opacity": 0.9, "text-background-padding": "2px"
   }},
   {"selector": ":selected", "style": {
     "border-width": 3, "border-color": "#111827", "overlay-opacity": 0.15

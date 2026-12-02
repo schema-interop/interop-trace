@@ -18,12 +18,12 @@ from interop_trace.prediction import summarize_checks
 
 COLORS = {
     "success": "#218739",
-    "support": "#218739",
+    "support": "#2563eb",
     "failure": "#c73535",
-    "conflict": "#c73535",
+    "conflict": "#9333ea",
     "mixed": "#b67b00",
     "unknown": "#687582",
-    "unassessed": "#687582",
+    "unassessed": "#b8bec7",
 }
 REDUCERS: dict[str, Callable[[list[float]], float]] = {
     "mean": mean,
@@ -182,6 +182,10 @@ def build_graph(directory: Path, view: GraphView) -> dict[str, Any]:
         _edge(source, target, kind, nodes[source]["role"], observations, view)
         for (source, target, kind), observations in buckets.items()
     ]
+    labels = Counter(node["label"] for node in nodes.values())
+    for node in nodes.values():
+        if labels[node["label"]] > 1:
+            node["label"] += f"\n[{node['id'].split(':')[1][:8]}]"
     _style(edges, view)
     return {
         "scope": (

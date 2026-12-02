@@ -46,10 +46,10 @@ def field_options(graph: dict[str, Any]) -> dict[str, str]:
     }
     for aspect in ("technical", "semantic", "host"):
         options[f"prediction.aspects.{aspect}.conclusion"] = (
-            f"{aspect.title()} prediction"
+            f"Whole-experiment {aspect} prediction"
         )
         options[f"prediction.aspects.{aspect}.evidence_coverage"] = (
-            f"{aspect.title()} coverage"
+            f"Whole-experiment {aspect} coverage"
         )
     for metric in graph["options"]["metrics"]:
         options[f"metrics.{metric}"] = f"Metric: {metric.replace('_', ' ')}"

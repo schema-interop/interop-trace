@@ -100,6 +100,8 @@ def test_selection_uses_snapshots_and_preserves_distinct_settings_and_hosts(
     assert {o["run"] for o in selected} == {"newer", "mac"}
     (results / "newer/first/workflow/settings.json").write_text('{"cutoff": 2}')
     assert len(select_observations(load_observations(results, view), view)) == 3
+    labels = [node["label"] for node in build_graph(results, view)["nodes"]]
+    assert len(labels) == len(set(labels))
     view.identities.clear()
     assert len(select_observations(load_observations(results, view), view)) == 3
 
@@ -253,6 +255,8 @@ async def test_graph_viewer_controls_edge_click_and_evidence_links(
         add_file_routes(root)
         await user.open("/")
         await user.should_see("3 of 3 attempts", retries=20)
+        await user.should_see("Observed experiments")
+        await user.should_see("Metadata predictions")
 
         def choose(marker, values):
             control = user.find(marker=marker).elements.copy().pop()
@@ -269,6 +273,7 @@ async def test_graph_viewer_controls_edge_click_and_evidence_links(
         choose("graph-color-aggregate", ["mean"])
         user.find(marker="graph-apply").click()
         await user.should_see("1 of 3 attempts", retries=20)
+        await user.should_see("Color scale: 1 to 1 (linear)")
         page = pages[0]
         assert page.view.grouping["workflows"].by == ["resource", "version"]
         edge = page.graph["edges"][0]
