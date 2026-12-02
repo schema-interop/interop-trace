@@ -68,7 +68,17 @@ def evidence(configuration: Path, tmp_path: Path) -> tuple[Path, GraphView]:
             )
         )
         (folder / "prediction.json").write_text(
-            '{"conclusion": "support", "evidence_coverage": 0.5}'
+            json.dumps(
+                {
+                    "conclusion": "support",
+                    "evidence_coverage": 0.5,
+                    "checks": {
+                        f"{role}_{axis}": {"conclusion": "support", "applicable": True}
+                        for role in ("dataset", "database")
+                        for axis in ("data", "format")
+                    },
+                }
+            )
         )
     view = GraphView.from_yaml("""
 identities:
@@ -163,6 +173,41 @@ def test_grouping_keeps_adapter_evidence_and_configurable_edge_calculations(
     graph = build_graph(results, view)
     assert graph["edges"][0]["calculations"]["color"]["available"] == 2
     json.dumps(graph, allow_nan=False)
+
+
+def test_predicted_edges_use_only_their_own_connection_checks(evidence) -> None:
+    root, view = evidence
+    view.select.runs = ["newer"]
+    view.evidence = ["predicted"]
+    path = root / "newer/first/prediction.json"
+    path.write_text(
+        json.dumps(
+            {
+                "conclusion": "support",
+                "checks": {
+                    "workflow_platform": {"conclusion": "support", "applicable": True},
+                    "dataset_format": {"conclusion": "conflict", "applicable": True},
+                    "database_format": {"conclusion": "support", "applicable": False},
+                },
+            }
+        )
+    )
+    graph = build_graph(root, view)
+    edges = {e["source"].split(":")[0]: e for e in graph["edges"]}
+    assert edges["dataset"]["calculations"]["color"]["value"] == "conflict"
+    assert edges["database"]["calculations"]["color"]["value"] == "unknown"
+    assert edges["database"]["summary"]["experiment_predictions"] == {"support": 1}
+    assert next(iter(edges["dataset"]["connection_predictions"].values()))[
+        "checks"
+    ].keys() == {"dataset_format"}
+    path.write_text('{"conclusion": "support"}')
+    assert {
+        e["calculations"]["color"]["value"] for e in build_graph(root, view)["edges"]
+    } == {"unknown"}
+    view.edges.color.field = "prediction.conclusion"
+    assert {
+        e["calculations"]["color"]["value"] for e in build_graph(root, view)["edges"]
+    } == {"support"}
 
 
 def test_graph_cli_export_preserves_existing_files(evidence, tmp_path: Path) -> None:

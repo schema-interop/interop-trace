@@ -14,6 +14,7 @@ from interop_trace.graphs.observations import (
     load_observations,
     select_observations,
 )
+from interop_trace.prediction import summarize_checks
 
 COLORS = {
     "success": "#218739",
@@ -32,7 +33,22 @@ REDUCERS: dict[str, Callable[[list[float]], float]] = {
 }
 
 
-def observation_value(observation: dict[str, Any], field: str, kind: str) -> Any:
+def connection_prediction(
+    prediction: dict[str, Any], producer: str | None
+) -> dict[str, Any]:
+    """Project only saved data/format checks for this producer-to-workflow link."""
+    available = prediction.get("checks", {})
+    checks = {
+        name: available[name]
+        for name in (f"{producer}_data", f"{producer}_format")
+        if name in available
+    }
+    return {**summarize_checks(list(checks.values())), "checks": checks}
+
+
+def observation_value(
+    observation: dict[str, Any], field: str, kind: str, producer: str | None = None
+) -> Any:
     """Resolve the same evidence field for calculations and visual controls."""
     if field == "observations":
         return 1
@@ -42,7 +58,9 @@ def observation_value(observation: dict[str, Any], field: str, kind: str) -> Any
         return (
             observation["assessment"].get("outcome", "unassessed")
             if kind == "observed"
-            else observation["prediction"].get("conclusion", "unknown")
+            else connection_prediction(observation["prediction"], producer)[
+                "conclusion"
+            ]
         )
     value: Any = observation
     for part in field.split("."):
@@ -51,9 +69,11 @@ def observation_value(observation: dict[str, Any], field: str, kind: str) -> Any
 
 
 def _calculate(
-    observations: list[dict[str, Any]], encoding: Encoding, kind: str
+    observations: list[dict[str, Any]], encoding: Encoding, kind: str, producer: str
 ) -> dict[str, Any]:
-    values = [observation_value(o, encoding.field, kind) for o in observations]
+    values = [
+        observation_value(o, encoding.field, kind, producer) for o in observations
+    ]
     present = [v for v in values if v is not None]
     value: Any = None
     comparable = (
@@ -100,7 +120,7 @@ def _node(component: dict[str, Any], role: str, grouping: Grouping) -> dict[str,
     return {"id": key, "label": label, "role": role, "grouping": attributes}
 
 
-def _summary(observations: list[dict[str, Any]]) -> dict[str, Any]:
+def _summary(observations: list[dict[str, Any]], producer: str) -> dict[str, Any]:
     return {
         "outcomes": dict(
             Counter(o["assessment"].get("outcome", "unassessed") for o in observations)
@@ -114,6 +134,12 @@ def _summary(observations: list[dict[str, Any]]) -> dict[str, Any]:
             )
         ),
         "predictions": dict(
+            Counter(
+                connection_prediction(o["prediction"], producer)["conclusion"]
+                for o in observations
+            )
+        ),
+        "experiment_predictions": dict(
             Counter(o["prediction"].get("conclusion", "unknown") for o in observations)
         ),
         "benchmark_contexts": len({digest(o["benchmark"]) for o in observations}),
@@ -153,14 +179,15 @@ def build_graph(directory: Path, view: GraphView) -> dict[str, Any]:
                     observation
                 )
     edges = [
-        _edge(source, target, kind, observations, view)
+        _edge(source, target, kind, nodes[source]["role"], observations, view)
         for (source, target, kind), observations in buckets.items()
     ]
     _style(edges, view)
     return {
         "scope": (
-            "Outcomes and predictions of experiment attempts involving each "
-            "connection; not a pairwise causal diagnosis."
+            "Observed edges show whole-experiment outcomes, not pairwise causes. "
+            "Predicted edges summarize saved data/format checks for this connection; "
+            "host and whole-experiment predictions remain separate."
         ),
         "view": view.model_dump(mode="json"),
         "available_attempts": len(available),
@@ -210,6 +237,7 @@ def _edge(
     source: str,
     target: str,
     kind: str,
+    producer: str,
     observations: list[dict[str, Any]],
     view: GraphView,
 ) -> dict[str, Any]:
@@ -220,9 +248,14 @@ def _edge(
         "evidence_kind": kind,
         "count": len(observations),
         "observation_ids": [o["id"] for o in observations],
-        "summary": _summary(observations),
+        "summary": _summary(observations, producer),
+        "connection_predictions": {
+            o["id"]: connection_prediction(o["prediction"], producer)
+            for o in observations
+            if kind == "predicted"
+        },
         "calculations": {
-            dimension: _calculate(observations, encoding, kind)
+            dimension: _calculate(observations, encoding, kind, producer)
             for dimension, encoding in (
                 ("color", view.edges.color),
                 ("thickness", view.edges.thickness),

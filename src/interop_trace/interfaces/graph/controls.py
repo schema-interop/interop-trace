@@ -35,13 +35,13 @@ ENVIRONMENT: dict[
 
 def field_options(graph: dict[str, Any]) -> dict[str, str]:
     options = {
-        "conclusion": "Outcome / prediction conclusion",
+        "conclusion": "Experiment outcome / connection prediction",
         "observations": "Attempt count",
         "assessment.outcome": "Assessment outcome",
         "assessment.category": "Failure category",
         "assessment.detected_stage": "Detected stage",
         "evidence_kind": "Observed / predicted",
-        "prediction.conclusion": "Overall prediction",
+        "prediction.conclusion": "Whole-experiment prediction (includes host)",
         "prediction.evidence_coverage": "Prediction coverage",
     }
     for aspect in ("technical", "semantic", "host"):
@@ -242,9 +242,10 @@ class ViewControls:
 
         def options() -> list[str]:
             values = {
-                str(observation_value(o, controls["field"].value, kind))
+                str(observation_value(o, controls["field"].value, kind, producer))
                 for o in graph["observations"].values()
                 for kind in graph["view"]["evidence"]
+                for producer in ("dataset", "database")
             }
             return sorted(
                 set(defaults) | (set(mapping) - {"low", "high"}) | (values - {"None"})

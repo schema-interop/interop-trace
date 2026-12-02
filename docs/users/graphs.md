@@ -33,12 +33,15 @@ with links to assessments, predictions, logs and other saved files.
 
 ## Interpret the evidence
 
-Edges summarize **attempts involving a connection**, not a diagnosis that either
-component caused a failure. Observed edges include finished attempts; predicted
-edges require saved predictions. Unassessed attempts remain distinct from assessed
-unknown outcomes. An absent edge does not establish incompatibility.
+Observed edges summarize **whole-experiment outcomes involving a connection**,
+not a diagnosis that either component caused a failure. They include finished
+attempts. Predicted edges use only the saved data/format checks for that particular
+dataset/database-to-workflow connection. Host support alone does not establish
+connection support; absent connection checks remain unknown. Unassessed attempts
+remain distinct from assessed unknown outcomes. An absent edge does not establish
+incompatibility.
 
-Color defaults to assessment outcome or prediction conclusion; thickness counts
+Color defaults to experiment outcome or connection prediction; thickness counts
 attempts; solid/dashed lines distinguish observed/predicted evidence. Numeric
 mappings support linear or logarithmic scales. Different categorical values produce
 `mixed`; missing/nonfinite numbers remain unavailable. Numeric benchmark metrics
