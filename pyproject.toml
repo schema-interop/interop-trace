@@ -31,8 +31,8 @@ ui = ["nicegui (>=3.18,<4) ; python_version < \"4\""]
 "interop-trace" = "interop_trace.interfaces.cli:main"
 
 [project.urls]
-"Source Code" = "https://github.com/osinfra-interoperability/interop-trace"
-Documentation = "https://osinfra-interoperability.github.io/interop-trace/"
+"Source Code" = "https://github.com/schema-interop/interop-trace"
+Documentation = "https://schema-interop.github.io/interop-trace/"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
