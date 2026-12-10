@@ -79,7 +79,7 @@ successful exit.
 same parameters as `sage` and uses the same cached executable and native settings.
 The `erwinia_sage_snakemake_adapter` experiment demonstrates this adapter.
 Install with `poetry install --extras snakemake`.
-For the browser interface, install with `poetry install --extras "ui snakemake"`.
+The browser installation, `poetry install --extras ui`, includes the engine.
 The rule runs locally with the configured thread limit. Each experiment saves
 `sage.smk`, `pipeline.json`, `snakemake-version.txt`, `snakemake.log`, the invocation
 records and the usual Sage settings, version, logs and native outputs. The saved
@@ -168,7 +168,9 @@ the shared cache removes both copies. Inputs are never converted to another form
 Setup caches the [official standalone bundle](https://github.com/hgb-bin-proteomics/MSAmanda),
 pinned to both a repository revision and release directory. It includes its .NET
 runtime. Published builds are Intel x86-64 for macOS, Linux and Windows.
-**Apple Silicon Macs require Rosetta**, installed separately by the user;
+**Apple Silicon Macs require Rosetta**: run `softwareupdate --install-rosetta`
+once and follow Apple's license prompt before execution. Setup checks that Intel
+translation works and reports this requirement before downloading the bundle;
 Linux ARM requires a supplied executable. The macOS download is about 46.3 MB.
 MS Amanda is distributed under its own [freeware license](https://github.com/hgb-bin-proteomics/MSAmanda/blob/master/LICENSE).
 
@@ -179,6 +181,9 @@ otherwise the bundled definitions are used. Runtime data stays under the run's
 `runtime/` directory. Numbered native CSV files, logs and command records preserve
 each measurement's output; the native banner records the executable version.
 Gzip preparation is shared with Comet. No rescoring tool is installed or run.
+Databases without the required `.fasta` extension get a named hard link in the
+workflow directory; a copy is used when the database is on another filesystem.
+The original database and its provenance remain unchanged.
 
 ## Expected peptides
 

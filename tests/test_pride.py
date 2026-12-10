@@ -150,7 +150,7 @@ def test_failed_file_can_be_retried_without_redownloading_completed_files(
     assert len(DownloadCache(tmp_path / "cache").entries()) == 2
     pride_http.side_effect = send
     dataset = _prepare(provider, output_dir=tmp_path / "retry")
-    assert pride_http.call_count == 4
+    assert pride_http.call_count == 6
     assert len(dataset.files) == 2
     assert all(path.is_file() for path in dataset.files)
 

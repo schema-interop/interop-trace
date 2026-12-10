@@ -31,6 +31,10 @@ poetry run interop-trace ui
 
 Open <http://127.0.0.1:8080/> to select experiments, monitor runs and inspect
 results. See [the interface guide](docs/users/interface.md).
+The UI extra includes Snakemake for the supplied workflow examples. On Apple
+Silicon, MS Amanda also requires Apple's one-time Rosetta installation:
+`softwareupdate --install-rosetta`. Follow its license prompt before running
+MS Amanda. Sage and Comet run natively.
 
 ## Available components
 

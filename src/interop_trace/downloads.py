@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import logging
 import shutil
+import time
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
@@ -10,10 +12,12 @@ from pathlib import Path
 from typing import Any
 
 import pooch
+from requests.exceptions import RequestException
 
 DEFAULT_CACHE_DIR = Path(".interop_trace/cache")
 _MARKER = ".interop-trace-cache"
 _SIGNATURE = "interop-trace download cache v1\n"
+_LOGGER = logging.getLogger(__name__)
 
 
 def _download_http(
@@ -29,11 +33,25 @@ def _download_http(
             }
         )
 
-    pooch.HTTPDownloader(
+    downloader = pooch.HTTPDownloader(
         timeout=60,
         headers={"User-Agent": "interop-trace"},
         hooks={"response": capture_headers},
-    )(url, str(destination), None)
+    )
+    for attempt in range(1, 4):
+        try:
+            downloader(url, str(destination), None)
+            break
+        except RequestException as error:
+            if attempt == 3 or (
+                error.response is not None
+                and error.response.status_code not in {408, 429, 500, 502, 503, 504}
+            ):
+                raise
+            _LOGGER.warning(
+                "Download failed; retrying %s (attempt %s/3)", url, attempt + 1
+            )
+            time.sleep(attempt)
     return metadata
 
 

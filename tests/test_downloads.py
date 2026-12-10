@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 from requests import Response
-from requests.exceptions import HTTPError, RequestException
+from requests.exceptions import ConnectionError, HTTPError, RequestException
 
 from interop_trace.downloads import DownloadCache
 
@@ -135,17 +135,63 @@ def test_failed_or_empty_download_is_not_registered(
 ) -> None:
     cache = DownloadCache(tmp_path / "cache")
     body = b"x" * 2048 if fails else b""
-    http_transport.side_effect = [
-        http_response(body, {"Content-Length": str(2 * len(body))}),
-        http_response(b"recovered"),
-    ]
+    http_transport.side_effect = lambda _: http_response(
+        body, {"Content-Length": str(2 * len(body))}
+    )
 
     with pytest.raises((RequestException, ValueError)):
         cache.fetch("https://example.org/file")
 
     assert cache.entries() == []
     assert not any(path.is_file() for path in (cache.root / "objects").rglob("*"))
+    http_transport.side_effect = lambda _: http_response(b"recovered")
     assert cache.fetch("https://example.org/file").available
+
+
+@pytest.mark.parametrize("failure", ["connection", "server", "partial"])
+def test_transient_download_failure_recovers_in_the_same_fetch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    http_transport: Mock,
+    http_response: Callable[..., Response],
+    failure: str,
+) -> None:
+    monkeypatch.setattr("interop_trace.downloads.time.sleep", lambda _: None)
+    first = {
+        "connection": ConnectionError("connection refused"),
+        "server": http_response(b"unavailable", {"X-Release": "failed"}, status=503),
+        "partial": http_response(b"partial", {"Content-Length": "100"}),
+    }[failure]
+    http_transport.side_effect = [
+        first,
+        http_response(b"complete", {"X-Release": "successful"}),
+    ]
+    cache = DownloadCache(tmp_path / "cache")
+
+    entry = cache.fetch(
+        "https://example.org/file", metadata_headers={"release": "X-Release"}
+    )
+
+    assert http_transport.call_count == 2
+    assert entry.path.read_bytes() == b"complete"
+    assert entry.metadata == {"release": "successful"}
+    assert cache.fetch(entry.url) == entry
+    assert http_transport.call_count == 2
+
+
+def test_connection_retries_are_bounded_and_leave_no_registered_content(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, http_transport: Mock
+) -> None:
+    monkeypatch.setattr("interop_trace.downloads.time.sleep", lambda _: None)
+    http_transport.side_effect = ConnectionError("connection refused")
+    cache = DownloadCache(tmp_path / "cache")
+
+    with pytest.raises(ConnectionError, match="connection refused"):
+        cache.fetch("https://example.org/file")
+
+    assert http_transport.call_count == 3
+    assert cache.entries() == []
+    assert not any(path.is_file() for path in (cache.root / "objects").rglob("*"))
 
 
 def test_clear_removes_only_managed_downloads(tmp_path: Path) -> None:
@@ -264,6 +310,7 @@ def test_http_failure_does_not_register_response_metadata(
         )
 
     assert cache.entries() == []
+    http_transport.assert_called_once()
     assert not any(path.is_file() for path in (cache.root / "objects").rglob("*"))
 
 

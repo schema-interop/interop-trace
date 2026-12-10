@@ -78,12 +78,16 @@ def test_interrupted_download_removes_partial_file(
         yield b"partial bytes"
         raise ReadTimeoutError(None, None, "interrupted")
 
-    response = http_response(b"")
-    response.raw.stream = Mock(return_value=interrupted())
-    http_transport.side_effect = [response]
+    def failed_response(_):
+        response = http_response(b"")
+        response.raw.stream = Mock(return_value=interrupted())
+        return response
+
+    http_transport.side_effect = failed_response
     output = tmp_path / "failed"
     with pytest.raises(ConnectionError):
         _prepare(UniProtProvider(query="accession:P69905"), output_dir=output)
+    assert http_transport.call_count == 3
     assert not output.exists()
 
 

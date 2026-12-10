@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [
   { name = "Mariia Steeghs-Turchina", email = "m.a.steeghs-turchina@lumc.nl" },
 ]
-dependencies = ["typer", "pooch (>=1.9,<2)", "pyyaml (>=6,<8)"]
+dependencies = ["typer", "pooch (>=1.9,<2)", "pyyaml (>=6,<8)", "requests (>=2,<3)"]
 keywords = ["interoperability", "workflow", "benchmarking"]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -25,7 +25,7 @@ quality = ["pre-commit", "ruff", "mypy", "types-pyyaml (>=6.0.12.20260906,<7.0.0
 docs = ["zensical", "mkdocstrings[python]"]
 proteobench = ["proteobench (==0.19.0)"]
 snakemake = ["snakemake (==9.27.2) ; python_version < \"4\""]
-ui = ["nicegui (>=3.18,<4) ; python_version < \"4\""]
+ui = ["nicegui (>=3.18,<4) ; python_version < \"4\"", "snakemake (==9.27.2) ; python_version < \"4\""]
 
 [project.scripts]
 "interop-trace" = "interop_trace.interfaces.cli:main"

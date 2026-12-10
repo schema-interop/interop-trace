@@ -19,6 +19,8 @@
     <DecoyFlag>REV_</DecoyFlag>
     <ReportBothBestHitsForTD>false</ReportBothBestHitsForTD>
     <MaxNoDynModifs>3</MaxNoDynModifs>
+    <MinimumPepLength>6</MinimumPepLength>
+    <MaximumPepLength>30</MaximumPepLength>
   </SearchSettings>
   <BasicSettings>
     <Monoisotopic>true</Monoisotopic>

@@ -10,6 +10,11 @@ poetry run interop-trace ui
 Open <http://127.0.0.1:8080/>. Use `--directory /path/to/checkout --port 8090`
 for another checkout or port.
 
+The UI installation includes Snakemake, so both Snakemake examples are available.
+On Apple Silicon, install Rosetta once before selecting MS Amanda:
+`softwareupdate --install-rosetta`. Follow Apple's license prompt. Sage and Comet
+use native Apple Silicon builds.
+
 ## Create, predict, execute and assess
 
 1. Select experiments, enter a new run name and click **Create run**. This saves
@@ -51,5 +56,7 @@ native tool logs stay inside each experiment.
 
 One execution can be active per server; experiments within it run sequentially.
 Closing the browser leaves execution running, but the server terminal must stay
-open. Downloads remain cached between runs. For ProteoBench, install the combined
+open. Downloads remain cached between runs. Temporary connection and server
+failures are retried up to three attempts; a persistent outage is recorded as a
+failure. For ProteoBench, install the combined
 extras with `poetry install --extras "ui proteobench"`.
