@@ -52,6 +52,12 @@ of text or the last 32 KiB of logs; download a file for its complete contents.
 The UI console log is saved beside the run directory as `<run-name>.console.log`;
 native tool logs stay inside each experiment.
 
+## Explore connections
+
+Open **Explore interoperability graph** to select saved experiments, group
+components and inspect observed or predicted connections. Configure the view with
+forms; save and reload it as JSON. See the [graph guide](graphs.md).
+
 ## Execution limits
 
 One execution can be active per server; experiments within it run sequentially.

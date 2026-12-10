@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
 import typer
+from yaml import YAMLError
 
 from interop_trace.downloads import DEFAULT_CACHE_DIR, DownloadCache
 
@@ -213,6 +214,52 @@ def launch_interface(
         typer.echo("Install the interface with: poetry install --extras ui", err=True)
         raise typer.Exit(code=1) from error
     serve(directory.resolve(), port)
+
+
+@app.command("graph")
+def graph(
+    directory: Annotated[
+        Path,
+        typer.Option(
+            exists=True, file_okay=False, help="Saved run or results directory."
+        ),
+    ] = Path("results"),
+    view: Annotated[
+        Path | None,
+        typer.Option(
+            exists=True, dir_okay=False, help="Saved graph-view JSON configuration."
+        ),
+    ] = None,
+    port: Annotated[int, typer.Option(min=1, max=65535)] = 8050,
+    export: Annotated[
+        Path | None,
+        typer.Option(help="Write a new graph JSON file instead of serving the viewer."),
+    ] = None,
+) -> None:
+    """Explore saved evidence with the NiceGUI/Cytoscape graph interface."""
+    try:
+        from interop_trace.graphs.config import load_view
+
+        configured = load_view(view)
+        if export is not None:
+            from interop_trace.graphs.build import build_graph
+
+            evidence = build_graph(directory, configured)
+            with export.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(evidence, indent=2, allow_nan=False) + "\n")
+            typer.echo(f"Saved graph: {export.resolve()}")
+            return
+        from interop_trace.interfaces.graph.app import serve
+
+        serve(directory, configured, port)
+    except ModuleNotFoundError as error:
+        if error.name not in {"nicegui", "pydantic"}:
+            raise
+        typer.echo("Install the interface with: poetry install --extras ui", err=True)
+        raise typer.Exit(code=1) from error
+    except (OSError, ValueError, KeyError, YAMLError) as error:
+        typer.echo(f"Cannot open graph: {error}", err=True)
+        raise typer.Exit(code=1) from error
 
 
 @metadata_app.command("biotools")

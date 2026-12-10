@@ -51,9 +51,11 @@ def predict_interoperability(
             }
         )
     return {
-        **_summary(list(checks.values())),
+        **summarize_checks(list(checks.values())),
         "aspects": {
-            aspect: _summary([c for c in checks.values() if c["aspect"] == aspect])
+            aspect: summarize_checks(
+                [c for c in checks.values() if c["aspect"] == aspect]
+            )
             for aspect in PredictionAspect
         },
         "failure_probability": None,
@@ -67,7 +69,8 @@ def predict_interoperability(
     }
 
 
-def _summary(checks: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_checks(checks: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize applicable checks using the predictor's conflict-first policy."""
     conclusions = [c["conclusion"] for c in checks if c["applicable"]]
     conclusion = Conclusion.UNKNOWN
     if Conclusion.CONFLICT in conclusions:
