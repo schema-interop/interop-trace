@@ -14,6 +14,7 @@ import pytest
 from interop_trace.databases import Database
 from interop_trace.datasets import Dataset
 from interop_trace.downloads import DownloadCache
+from interop_trace.errors import MissingSoftwareError
 from interop_trace.workflows import MSAmandaWorkflow
 
 
@@ -64,8 +65,13 @@ def test_setup_reuses_the_complete_standalone_bundle(
 
 
 @pytest.mark.parametrize("fails", [False, True])
+@pytest.mark.parametrize("database_name", ["proteins.fasta", "content"])
 def test_run_preserves_resolved_settings_definitions_and_failures(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, http_transport: Mock, fails: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    http_transport: Mock,
+    fails: bool,
+    database_name: str,
 ) -> None:
     settings = tmp_path / "settings.xml"
     settings.write_text(
@@ -79,11 +85,14 @@ def test_run_preserves_resolved_settings_definitions_and_failures(
     workflow.setup(cache=DownloadCache(tmp_path / "cache"))
     output = tmp_path / "results with spaces"
     source = tmp_path / "spectra.mgf"
-    database = Database(tmp_path / "proteins.fasta", "fasta")
+    database = Database(tmp_path / database_name, "fasta")
+    database.path.write_text(">protein\nPEPTIDE\n")
 
     def search(command, **kwargs):
         assert command[command.index("-s") + 1] == str(source)
-        assert command[command.index("-d") + 1] == str(database.path)
+        fasta = Path(command[command.index("-d") + 1])
+        assert fasta.suffix == ".fasta"
+        assert fasta.read_bytes() == database.path.read_bytes()
         resolved = Path(command[command.index("-e") + 1])
         assert ET.parse(resolved).findtext("SearchSettings/MaxRank") == "1"
         basic = ET.parse(resolved).find("BasicSettings")
@@ -109,6 +118,7 @@ def test_run_preserves_resolved_settings_definitions_and_failures(
     assert "version test" in (output / "001.msamanda.log").read_text()
     record = json.loads((output / "001.msamanda.command.json").read_text())
     assert record["command"][0] == str(executable)
+    assert database.path.read_text() == ">protein\nPEPTIDE\n"
     http_transport.assert_not_called()
 
 
@@ -125,4 +135,25 @@ def test_arm_linux_requires_a_supplied_executable(
         MSAmandaWorkflow(tmp_path / "settings.xml").setup(
             cache=DownloadCache(tmp_path / "cache")
         )
+    http_transport.assert_not_called()
+
+
+def test_apple_silicon_reports_missing_rosetta_before_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, http_transport: Mock
+) -> None:
+    monkeypatch.setattr(
+        "interop_trace.workflows.msamanda.platform.system", lambda: "Darwin"
+    )
+    monkeypatch.setattr(
+        "interop_trace.workflows.msamanda.platform.machine", lambda: "arm64"
+    )
+    translate = Mock(return_value=subprocess.CompletedProcess([], 1))
+    monkeypatch.setattr("interop_trace.workflows.msamanda.subprocess.run", translate)
+
+    with pytest.raises(MissingSoftwareError, match="softwareupdate --install-rosetta"):
+        MSAmandaWorkflow(tmp_path / "settings.xml").setup(
+            cache=DownloadCache(tmp_path / "cache")
+        )
+
+    assert translate.call_args.args[0] == ["/usr/bin/arch", "-x86_64", "/usr/bin/true"]
     http_transport.assert_not_called()

@@ -2,6 +2,7 @@
 
 import platform
 import shutil
+import subprocess
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,6 +12,7 @@ import pooch
 from interop_trace.databases import Database
 from interop_trace.datasets import Dataset
 from interop_trace.downloads import DownloadCache
+from interop_trace.errors import MissingSoftwareError, UnsupportedFormatError
 from interop_trace.workflows._execution import (
     measurement_files,
     run_command,
@@ -50,6 +52,18 @@ class MSAmandaWorkflow:
             executable = self.executable.resolve()
         else:
             system, machine = platform.system(), platform.machine().lower()
+            if system == "Darwin" and machine == "arm64":
+                translated = subprocess.run(
+                    ["/usr/bin/arch", "-x86_64", "/usr/bin/true"],
+                    capture_output=True,
+                    check=False,
+                )
+                if translated.returncode:
+                    raise MissingSoftwareError(
+                        "MS Amanda's Intel macOS build requires Rosetta. "
+                        "Run softwareupdate --install-rosetta once, accept Apple's "
+                        "license, then create a new run."
+                    )
             if (system != "Darwin" and machine not in {"x86_64", "amd64"}) or (
                 system == "Darwin" and machine not in {"x86_64", "arm64"}
             ):
@@ -86,10 +100,21 @@ class MSAmandaWorkflow:
         """Save resolved settings and definitions, then search each measurement."""
         if self._executable is None:
             raise RuntimeError("Call MSAmandaWorkflow.setup(cache=...) before run().")
+        if database.format != "fasta":
+            raise UnsupportedFormatError("MS Amanda requires a FASTA database.")
         files = measurement_files(dataset)
         output_dir = output_dir.resolve()
         output_dir.mkdir(parents=True, exist_ok=False)
         settings = self._settings(output_dir)
+        fasta = database.path.resolve()
+        if fasta.suffix.lower() != ".fasta":
+            # Amanda checks the extension before reading the file's contents.
+            fasta = output_dir / "database.fasta"
+            try:
+                fasta.hardlink_to(database.path.resolve())
+            except OSError:
+                # A supplied database may be on another filesystem.
+                shutil.copyfile(database.path, fasta)
         for index, source in enumerate(files, 1):
             base = output_dir / f"{index:03}.msamanda"
             run_command(
@@ -98,7 +123,7 @@ class MSAmandaWorkflow:
                     "-s",
                     str(source),
                     "-d",
-                    str(database.path.resolve()),
+                    str(fasta),
                     "-e",
                     str(settings),
                     "-f",
