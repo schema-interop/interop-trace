@@ -60,14 +60,14 @@
     }
   ],
   "keywords": ["interoperability", "workflow", "benchmarking"],
-  "codeRepository": "https://github.com/osinfra-interoperability/interop-trace",
-  "continuousIntegration": "https://github.com/osinfra-interoperability/interop-trace/actions",
+  "codeRepository": "https://github.com/schema-interop/interop-trace",
+  "continuousIntegration": "https://github.com/schema-interop/interop-trace/actions",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "isAccessibleForFree": true,
-  "url": "https://osinfra-interoperability.github.io/interop-trace/",
+  "url": "https://schema-interop.github.io/interop-trace/",
   "softwareHelp": {
     "@type": "CreativeWork",
-   "url": "https://osinfra-interoperability.github.io/interop-trace/"
+   "url": "https://schema-interop.github.io/interop-trace/"
   },
   "runtimePlatform": ["Python >=3.12"],
   "operatingSystem": ["Platform independent"]

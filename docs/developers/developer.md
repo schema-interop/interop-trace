@@ -19,7 +19,7 @@ poetry run zensical build --strict
 Tests run offline with controlled HTTP responses and local subprocess fixtures.
 Optional ProteoBench tests exercise its installed scorer on synthetic tables;
 UI tests use NiceGUI's user simulation. They validate software behavior, not
-scientific accuracy. See [CONTRIBUTING.md](https://github.com/osinfra-interoperability/interop-trace/blob/main/CONTRIBUTING.md)
+scientific accuracy. See [CONTRIBUTING.md](https://github.com/schema-interop/interop-trace/blob/main/CONTRIBUTING.md)
 for branch, commit and review policy.
 
 ## Component boundaries
