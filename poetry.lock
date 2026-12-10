@@ -247,7 +247,7 @@ description = "Reusable constraint types to use with typing.Annotated"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\" or extra == \"ui\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "annotated_types-0.8.0-py3-none-any.whl", hash = "sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"},
     {file = "annotated_types-0.8.0.tar.gz", hash = "sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7"},
@@ -280,7 +280,7 @@ description = "Declarative CLIs with argparse and dataclasses"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "argparse_dataclass-2.0.0-py3-none-any.whl", hash = "sha256:3ffc8852a88d9d98d1364b4441a712491320afb91fb56049afd8a51d74bb52d2"},
     {file = "argparse_dataclass-2.0.0.tar.gz", hash = "sha256:09ab641c914a2f12882337b9c3e5086196dbf2ee6bf0ef67895c74002cc9297f"},
@@ -771,7 +771,7 @@ description = "Helper functions for injecting a conda environment into the curre
 optional = true
 python-versions = "<4.0,>=3.9"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "conda_inject-1.3.2-py3-none-any.whl", hash = "sha256:6e641b408980c2814e3e527008c30749117909a21ff47392f07ef807da93a564"},
     {file = "conda_inject-1.3.2.tar.gz", hash = "sha256:0b8cde8c47998c118d8ff285a04977a3abcf734caf579c520fca469df1cd0aac"},
@@ -787,7 +787,7 @@ description = "A drop-in replacement for argparse that allows options to also be
 optional = true
 python-versions = ">=3.6"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "configargparse-1.10.2-py3-none-any.whl", hash = "sha256:926e28ca8262f066dfeb6585e227a78f01bd3d7f3fb63fad1c8045c5da1401ac"},
     {file = "configargparse-1.10.2.tar.gz", hash = "sha256:2deb0b3d6d46ff6e3218fcd350127507c5e3c11e21c8072a9fb24531dfc9bd4a"},
@@ -805,7 +805,7 @@ description = "thread safe connection pool"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "connection_pool-0.0.3.tar.gz", hash = "sha256:bf429e7aef65921c69b4ed48f3d48d3eac1383b05d2df91884705842d974d0dc"},
 ]
@@ -1056,7 +1056,7 @@ description = "Filesystem-like pathing and searching for dictionaries"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "dpath-2.2.0-py3-none-any.whl", hash = "sha256:b330a375ded0a0d2ed404440f6c6a715deae5313af40bbb01c8a41d891900576"},
     {file = "dpath-2.2.0.tar.gz", hash = "sha256:34f7e630dc55ea3f219e555726f5da4b4b25f2200319c8e6902c394258dd6a3e"},
@@ -1109,7 +1109,7 @@ description = "Fastest Python implementation of JSON schema"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "fastjsonschema-2.22.3-py3-none-any.whl", hash = "sha256:f670b443830b75aca3f00b75949efa20f4b2a80302ec7a21505c28dd54cffd43"},
     {file = "fastjsonschema-2.22.3.tar.gz", hash = "sha256:8330c91b027dcf941efcb7b1f0998515ff95d177ea15bbabdfe8671965620901"},
@@ -1380,7 +1380,7 @@ description = "Git Object Database"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "gitdb-4.0.12-py3-none-any.whl", hash = "sha256:67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf"},
     {file = "gitdb-4.0.12.tar.gz", hash = "sha256:5ef71f855d191a3326fcfbc0d5da835f26b13fbcba60c32c21091c349ffdb571"},
@@ -1396,7 +1396,7 @@ description = "GitPython is a Python library used to interact with Git repositor
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "gitpython-3.2.1-py3-none-any.whl", hash = "sha256:d66b0832aa8755c1a84892937282df0befb16c97e5a64aeebd68be9c5e323f53"},
     {file = "gitpython-3.2.1.tar.gz", hash = "sha256:0f1229ec5c057bdabdeeda8bda4f17bda679ab33dbccc00f24e6a480553c8613"},
@@ -1415,7 +1415,7 @@ description = "Lightweight in-process concurrent programming"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(platform_machine == \"aarch64\" or platform_machine == \"ppc64le\" or platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"win32\" or platform_machine == \"WIN32\") and (extra == \"snakemake\" or extra == \"proteobench\") and (python_version < \"4\" or extra == \"proteobench\")"
+markers = "(platform_machine == \"aarch64\" or platform_machine == \"ppc64le\" or platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"win32\" or platform_machine == \"WIN32\") and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") and (python_version < \"4\" or extra == \"proteobench\")"
 files = [
     {file = "greenlet-3.5.6-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:95e7c44d072db623a1aab04ce488cf9533294a77ed9d072cd503a3596f4106ac"},
     {file = "greenlet-3.5.6-cp310-cp310-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b7d501d5eb5d4f67207df364752ad697465b834268744be7581c18d81d35d41d"},
@@ -1716,7 +1716,7 @@ description = "Human friendly output for text interfaces using Python"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "humanfriendly-10.0-py2.py3-none-any.whl", hash = "sha256:1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477"},
     {file = "humanfriendly-10.0.tar.gz", hash = "sha256:6b0b831ce8f15f7300721aa49829fc4e83921a9a301cc7f606be6686a2288ddc"},
@@ -1776,7 +1776,7 @@ description = "Immutable Collections"
 optional = true
 python-versions = ">=3.8.0"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "immutables-0.21-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:14cb09d4f4577ad9ab8770a340dc2158e0a5ab5775cb34c75960167a31104212"},
     {file = "immutables-0.21-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:22ba593f95044ac60d2af463f3dc86cd0e223f8c51df85dff65d663d93e19f51"},
@@ -1865,7 +1865,7 @@ description = "A very fast and expressive template engine."
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"docs\" or extra == \"ui\") or extra == \"docs\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"docs\") or extra == \"docs\""
 files = [
     {file = "jinja2-3.1.6-py3-none-any.whl", hash = "sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"},
     {file = "jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d"},
@@ -1904,7 +1904,7 @@ description = "An implementation of JSON Schema validation for Python"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "jsonschema-4.26.0-py3-none-any.whl", hash = "sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"},
     {file = "jsonschema-4.26.0.tar.gz", hash = "sha256:0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326"},
@@ -1927,7 +1927,7 @@ description = "The JSON Schema meta-schemas and vocabularies, exposed as a Regis
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "jsonschema_specifications-2025.9.1-py3-none-any.whl", hash = "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"},
     {file = "jsonschema_specifications-2025.9.1.tar.gz", hash = "sha256:b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d"},
@@ -1943,7 +1943,7 @@ description = "Jupyter core package. A base package on which Jupyter projects re
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "jupyter_core-5.9.1-py3-none-any.whl", hash = "sha256:ebf87fdc6073d142e114c72c9e29a9d7ca03fad818c5d300ce2adc1fb0743407"},
     {file = "jupyter_core-5.9.1.tar.gz", hash = "sha256:4d09aaff303b9566c3ce657f580bd089ff5c91f5f89cf7d8846c3cdf465b5508"},
@@ -2517,7 +2517,7 @@ description = "Safely add untrusted strings to HTML/XML markup."
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"docs\" or extra == \"ui\") or extra == \"docs\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"docs\") or extra == \"docs\""
 files = [
     {file = "markupsafe-3.0.4-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:dd8ea6ebee7aedbf7c749fa80521d9ccf1ba473e0d1e14805caafbaad281c889"},
     {file = "markupsafe-3.0.4-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:dff05cb7016dff1e9fd68f4122c127b65dfc59de5306cfb7ad92f956f230bee2"},
@@ -3194,7 +3194,7 @@ description = "The Jupyter Notebook format"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "nbformat-5.11.1-py3-none-any.whl", hash = "sha256:cc6698fa75f4fab8755ead786317815f13a6fee3b53311c0abb1a8b51d52f7ec"},
     {file = "nbformat-5.11.1.tar.gz", hash = "sha256:32d4521c68c6e7d5b29c76defaeed9f42ea733142b9b19f88277ce10390b9c4d"},
@@ -4059,7 +4059,7 @@ description = "Cross-platform lib for process and system monitoring."
 optional = true
 python-versions = ">=3.6"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "psutil-7.2.2-cp313-cp313t-macosx_10_13_x86_64.whl", hash = "sha256:2edccc433cbfa046b980b0df0171cd25bcaeb3a68fe9022db0979e7aa74a826b"},
     {file = "psutil-7.2.2-cp313-cp313t-macosx_11_0_arm64.whl", hash = "sha256:e78c8603dcd9a04c7364f1a3e670cea95d51ee865e4efb3556a3a63adef958ea"},
@@ -4095,7 +4095,7 @@ description = "PuLP is an LP modeler written in python. PuLP can generate MPS or
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "pulp-3.3.2-py3-none-any.whl", hash = "sha256:631b166f72086971a9597f7a0233ababa99bb8d50a01cd543f7758be5a9f86c0"},
     {file = "pulp-3.3.2.tar.gz", hash = "sha256:d0904700c207ac11e25e3b1213b70eae1d6fb25faa719d75f3f15054901258c0"},
@@ -4194,7 +4194,7 @@ description = "Data validation using Python type hints"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\" or extra == \"ui\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "pydantic-2.14.1-py3-none-any.whl", hash = "sha256:9195d967ec791692a04438115466764fb8b9a27b31f14a760437694f40d6b454"},
     {file = "pydantic-2.14.1.tar.gz", hash = "sha256:94f478203dd03404682a1ada216965651dd74b1d2d5ffd62e00e0837caab5c26"},
@@ -4217,7 +4217,7 @@ description = "Core functionality for Pydantic validation and serialization"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\" or extra == \"ui\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "pydantic_core-2.50.1-cp310-cp310-macosx_10_12_x86_64.whl", hash = "sha256:b281a3b0f0822618fe5e3e0d8a2048b6356b14388505dc9374ccffeb69989713"},
     {file = "pydantic_core-2.50.1-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:1fa4c8bc12c1354c5550c0c35c1852c8c1901e89e06561724e03f8d0342e1f87"},
@@ -4501,7 +4501,7 @@ description = "A python implementation of GNU readline."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "sys_platform == \"win32\" and extra == \"snakemake\" and python_version < \"4\""
+markers = "sys_platform == \"win32\" and (extra == \"snakemake\" or extra == \"ui\") and python_version < \"4\""
 files = [
     {file = "pyreadline3-3.5.6-py3-none-any.whl", hash = "sha256:8449b734232e42a5dcd74048e39b60db2839a4c38cf3ae2bf7707d58b5389c0d"},
     {file = "pyreadline3-3.5.6.tar.gz", hash = "sha256:61e53218b99656091ddb077df9e71f25850e72e030b6183b39c9b7e6e4f4a9bf"},
@@ -4921,7 +4921,7 @@ description = "JSON Referencing + Python"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "referencing-0.37.0-py3-none-any.whl", hash = "sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"},
     {file = "referencing-0.37.0.tar.gz", hash = "sha256:44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8"},
@@ -4980,7 +4980,7 @@ description = "Python bindings to Rust's persistent data structures (rpds)"
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "rpds_py-2026.9.1-cp311-cp311-macosx_10_12_x86_64.whl", hash = "sha256:2711d29b653b3bce48a63d18b9c6b53274669e6d6c4094dddeb4d9a0e45128b2"},
     {file = "rpds_py-2026.9.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:3231c4c0e521dafa5be0c9f114ee2c2ad46650836f2d72caa86801950c3e7044"},
@@ -5357,7 +5357,7 @@ description = "Utils for streaming large files (S3, HDFS, GCS, SFTP, Azure Blob 
 optional = true
 python-versions = "<4.0,>=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "smart_open-7.7.1-py3-none-any.whl", hash = "sha256:cb62dc45f519bf39b612564d326d2a17556f3a6056e3c3a86a07215d670d45bc"},
     {file = "smart_open-7.7.1.tar.gz", hash = "sha256:9414ba5733e28309f29b28a303b0f1054ad23fe0275f1a1b600c80a724f4bd1a"},
@@ -5385,7 +5385,7 @@ description = "A pure Python implementation of a sliding window memory map manag
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "smmap-5.0.3-py3-none-any.whl", hash = "sha256:c106e05d5a61449cf6ba9a1e650227ecfb141590d2a98412103ff35d89fc7b2f"},
     {file = "smmap-5.0.3.tar.gz", hash = "sha256:4d9debb8b99007ae47165abc08670bd74cb74b5227dda7f643eccc4e9eb5642c"},
@@ -5398,7 +5398,7 @@ description = "Workflow management system to create reproducible and scalable da
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake-9.27.2-py3-none-any.whl", hash = "sha256:f30612a48908466c7c1f9bc46f946e186427dfa5eef06ccb874e73bec2f2f08a"},
     {file = "snakemake-9.27.2.tar.gz", hash = "sha256:e2e1f0b38530d3a71534eabeed09b3be8904f2e5c84d50011f87b53c75b88a8f"},
@@ -5449,7 +5449,7 @@ description = "Common functions and classes for Snakemake and its plugins"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_common-1.23.0-py3-none-any.whl", hash = "sha256:43bb10102d07149f27787dfc65a7342b86ff772973e7f9ca4940c89cb412a11e"},
     {file = "snakemake_interface_common-1.23.0.tar.gz", hash = "sha256:6ed14531a461417659364a0dd0acc51b786af4e26fc15cc5e00ff3d9fcaffacc"},
@@ -5467,7 +5467,7 @@ description = "This package provides a stable interface for interactions between
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_executor_plugins-9.4.0-py3-none-any.whl", hash = "sha256:d335c093185897e4e3654a39bab3a6f1c57dc1a54f998c92bd2d88640ab4a05e"},
     {file = "snakemake_interface_executor_plugins-9.4.0.tar.gz", hash = "sha256:9d4138897beacbaadaedad94b63f948eaeb604b7fc78f9cf65ac57f090f2c066"},
@@ -5485,7 +5485,7 @@ description = "Logger plugin interface for snakemake"
 optional = true
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_logger_plugins-2.1.0-py3-none-any.whl", hash = "sha256:601e3e0770dd1b460c1dcb7bd33f4fc2eb8af5016634b80d985cb993f674ef46"},
     {file = "snakemake_interface_logger_plugins-2.1.0.tar.gz", hash = "sha256:c89a00d2a398490cecd91b6dc6db8049cba93712d82e1d8f3000f3040bf3791c"},
@@ -5501,7 +5501,7 @@ description = "The interface for Snakemake report plugins."
 optional = true
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_report_plugins-1.3.0-py3-none-any.whl", hash = "sha256:78da3931f70e79eef51e5645a40b172929e555fe4d86ff45d6b856e521a379db"},
     {file = "snakemake_interface_report_plugins-1.3.0.tar.gz", hash = "sha256:fc9495298bec4e69721ab8afe6d6d88a86966fda2eeb003db56b9a88b86d5934"},
@@ -5517,7 +5517,7 @@ description = "Scheduler plugin interface for snakemake"
 optional = true
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_scheduler_plugins-2.0.2-py3-none-any.whl", hash = "sha256:b9ddfa508bd480711de1770dfb24f3b813cfa3cd0f862f0127ef721ae5346915"},
     {file = "snakemake_interface_scheduler_plugins-2.0.2.tar.gz", hash = "sha256:2797e8fa9019d983132c2b403f14d6fcd3c5ad4c8d8a66b984b4740a71cacc46"},
@@ -5533,7 +5533,7 @@ description = "This package provides a stable interface for interactions between
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "snakemake_interface_storage_plugins-4.4.1-py3-none-any.whl", hash = "sha256:6e075f448543cc3d0cb1ee5e6e5a83af9761e7085f3ce0922011685d098f231e"},
     {file = "snakemake_interface_storage_plugins-4.4.1.tar.gz", hash = "sha256:b2b5bf05318af36955ebf2ce76c921c0fb06904ca98fb30e1657d88b7b7b6945"},
@@ -5566,7 +5566,7 @@ description = "Database Abstraction Library"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "sqlalchemy-2.0.58-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:d701a78738b23697270e892924a9a6b56575945ed92f98a46acc3df182ed3e67"},
     {file = "sqlalchemy-2.0.58-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d97e138a4d7022e6e53ee02bee3e48381a63a2c2be5119796a29aaf2f39f4ec6"},
@@ -5664,7 +5664,7 @@ description = "SQLModel, SQL databases in Python, designed for simplicity, compa
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "sqlmodel-0.0.37-py3-none-any.whl", hash = "sha256:2137a4045ef3fd66a917a7717ada959a1ceb3630d95e1f6aaab39dd2c0aef278"},
     {file = "sqlmodel-0.0.37.tar.gz", hash = "sha256:d2c19327175794faf50b1ee31cc966764f55b1dedefc046450bc5741a3d68352"},
@@ -5701,7 +5701,7 @@ description = "Pretty-print tabular data"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "tabulate-0.10.0-py3-none-any.whl", hash = "sha256:f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3"},
     {file = "tabulate-0.10.0.tar.gz", hash = "sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d"},
@@ -5717,7 +5717,7 @@ description = "Retry code until it succeeds"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "tenacity-9.2.1-py3-none-any.whl", hash = "sha256:9e56f17539296baab7beabb08b92f6ee3d7be92d8be72d763360677c2ad6580e"},
     {file = "tenacity-9.2.1.tar.gz", hash = "sha256:a606b5c808d0cded4a359d5b9932d867ff2a6a6b64d37350260fd01bbdf83839"},
@@ -5747,7 +5747,7 @@ description = "Zero-dependency Python package for easy throttling with asyncio s
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "throttler-1.2.3-py3-none-any.whl", hash = "sha256:241ea3e97438dec4dc2f31ddc56dbd96262787a9b1d0598adfcc0bada1134b66"},
     {file = "throttler-1.2.3.tar.gz", hash = "sha256:d2f5b0b499d62f1fc984dcac8043450b606549b0097753a9c8a707f7427c27e1"},
@@ -5854,7 +5854,7 @@ description = "Traitlets Python configuration system"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "traitlets-5.16.1-py3-none-any.whl", hash = "sha256:f775618166caa0396c8e337099240f2bd3e5e917d203b2e6fbe21a58d3cb1f6b"},
     {file = "traitlets-5.16.1.tar.gz", hash = "sha256:ed900c2b631aa3a112811139fa97b8d2c3bad5e989656bba4b7e52c7852c18c1"},
@@ -5902,7 +5902,7 @@ description = "Backported and Experimental Type Hints for Python 3.9+"
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"quality\" or extra == \"proteobench\" or extra == \"snakemake\" or extra == \"ui\") or python_version == \"3.12\" and (extra == \"quality\" or extra == \"proteobench\" or extra == \"snakemake\" or extra == \"ui\" or extra == \"test\") or extra == \"quality\" or extra == \"proteobench\""
+markers = "python_version == \"3.12\" and (extra == \"quality\" or extra == \"proteobench\" or extra == \"snakemake\" or extra == \"ui\" or extra == \"test\") or python_version < \"4\" and (extra == \"quality\" or extra == \"proteobench\" or extra == \"snakemake\" or extra == \"ui\") or extra == \"quality\" or extra == \"proteobench\""
 files = [
     {file = "typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"},
     {file = "typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"},
@@ -5915,7 +5915,7 @@ description = "Runtime typing introspection tools"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"proteobench\" or extra == \"ui\") or extra == \"proteobench\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\" or extra == \"proteobench\") or extra == \"proteobench\""
 files = [
     {file = "typing_inspection-0.4.4-py3-none-any.whl", hash = "sha256:65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"},
     {file = "typing_inspection-0.4.4.tar.gz", hash = "sha256:547274fa6b0a561ccf549cc9524b999a578e737d015d8709d021f9d0d13bea47"},
@@ -6371,7 +6371,7 @@ description = "Module for decorators, wrappers and monkey patching."
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "wrapt-2.5.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:9c0e0342eba94829491985516e951d1b6a2de402ae4a44d1ea0debbd929cb7a9"},
     {file = "wrapt-2.5.2-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:244d57e361833389278820e5242f4a364305f633572d9500d3a85f40417aefee"},
@@ -6687,7 +6687,7 @@ description = "A YAML template engine with Python expressions"
 optional = true
 python-versions = "<4.0,>=3.8"
 groups = ["main"]
-markers = "python_version < \"4\" and extra == \"snakemake\""
+markers = "python_version < \"4\" and (extra == \"snakemake\" or extra == \"ui\")"
 files = [
     {file = "yte-1.9.4-py3-none-any.whl", hash = "sha256:5dac63303d3e6bc2ebadc36ece3c3fb09343772fe6e25e9356d9baf8f9dfaf6d"},
     {file = "yte-1.9.4.tar.gz", hash = "sha256:86a47e6d722cec9419a7ac88be57d0d6c4ce28f02860393b71a66f2c674069f6"},
@@ -6735,9 +6735,9 @@ proteobench = ["proteobench"]
 quality = ["mypy", "pre-commit", "ruff", "types-pyyaml"]
 snakemake = ["snakemake"]
 test = ["pytest", "pytest-asyncio"]
-ui = ["nicegui"]
+ui = ["nicegui", "snakemake"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12"
-content-hash = "ef58c2936fc72e6d75073336c5901dacaa24be4301c2a4966f67fa08fcf1ac6e"
+content-hash = "1238d5f4c61ed7a4d482cd425e307e46c19b01f2f8cbdb38a418aad2ccb6911b"

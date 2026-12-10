@@ -10,6 +10,7 @@ poetry run interop-trace ui
 Open <http://127.0.0.1:8080/>. Use `--directory /path/to/checkout --port 8090`
 for another checkout or port.
 
+The UI installation includes Snakemake, so both Snakemake examples are available.
 On Apple Silicon, install Rosetta once before selecting MS Amanda:
 `softwareupdate --install-rosetta`. Follow Apple's license prompt. Sage and Comet
 use native Apple Silicon builds.

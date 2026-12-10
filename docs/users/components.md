@@ -79,7 +79,7 @@ successful exit.
 same parameters as `sage` and uses the same cached executable and native settings.
 The `erwinia_sage_snakemake_adapter` experiment demonstrates this adapter.
 Install with `poetry install --extras snakemake`.
-For the browser interface, install with `poetry install --extras "ui snakemake"`.
+The browser installation, `poetry install --extras ui`, includes the engine.
 The rule runs locally with the configured thread limit. Each experiment saves
 `sage.smk`, `pipeline.json`, `snakemake-version.txt`, `snakemake.log`, the invocation
 records and the usual Sage settings, version, logs and native outputs. The saved
