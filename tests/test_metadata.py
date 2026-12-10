@@ -61,7 +61,7 @@ def test_collection_failure_is_not_reported_as_a_snapshot(
     http_transport: Mock,
     http_response: Callable[..., Response],
 ) -> None:
-    http_transport.side_effect = [http_response(b"unavailable", status=status)]
+    http_transport.side_effect = lambda _: http_response(b"unavailable", status=status)
     output = tmp_path / "snapshot"
     result = CliRunner().invoke(
         app,
@@ -198,12 +198,12 @@ def test_run_collection_records_unavailable_metadata_and_continues(
         cache_dir=tmp_path / "cache",
     )
     http_transport.side_effect = [
-        http_response(b"unavailable", status=status),
+        *[http_response(b"unavailable", status=status)] * (3 if status == 503 else 1),
         http_response(
             b'{"function":[{"input":[{"data":{"uri":"http://edamontology.org/data_2976"}}]}]}'
         ),
-        http_response(b"ontology unavailable", status=503),
-        http_response(b"term unavailable", status=503),
+        *[http_response(b"ontology unavailable", status=503)] * 3,
+        *[http_response(b"term unavailable", status=503)] * 3,
     ]
     result = CliRunner().invoke(app, ["metadata", "collect", str(run)])
     assert result.exit_code == 1
@@ -220,4 +220,4 @@ def test_run_collection_records_unavailable_metadata_and_continues(
     ontology = json.loads((run / "metadata/index.json").read_text())["ontology"]
     assert ontology["status"] == "retrieval_failed"
     assert all(row["error"]["http_status"] == 503 for row in ontology["requests"])
-    assert http_transport.call_count == 4
+    assert http_transport.call_count == (10 if status == 503 else 8)
